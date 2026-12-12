@@ -724,21 +724,59 @@
   }
 
   // Son de l'écran d'ouverture, choisi par un responsable (gardé dans daara_contenu/intro).
+  // Coupe le son choisi dans le navigateur : on garde « dur » secondes à partir de « deb », en mono 22 kHz,
+  // avec un fondu à la fin, et on le réencode en WAV (assez petit pour Firestore).
+  function couperAudio(buf, deb, dur) {
+    var AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+    return new Promise(function (ok, ko) { ctx.decodeAudioData(buf.slice(0), ok, ko); }).then(function (ab) {
+      try { ctx.close(); } catch (e) {}
+      var sr = 22050, src = ab.sampleRate, d0 = Math.min(Math.max(0, deb), Math.max(0, ab.duration - 1));
+      var n = Math.floor(Math.min(dur, ab.duration - d0) * sr), out = new Float32Array(n), ch = [];
+      for (var c = 0; c < ab.numberOfChannels; c++) ch.push(ab.getChannelData(c));
+      var fondu = Math.min(sr * 1.2, n / 3), entree = Math.min(sr * .05, n / 10);
+      for (var i = 0; i < n; i++) {
+        var j = Math.floor((d0 + i / sr) * src), v = 0;
+        for (c = 0; c < ch.length; c++) v += ch[c][j] || 0;
+        v /= ch.length;
+        if (i > n - fondu) v *= (n - i) / fondu;
+        if (i < entree) v *= i / entree;
+        out[i] = v;
+      }
+      var dv = new DataView(new ArrayBuffer(44 + n * 2)), w = function (o, t) { for (var k = 0; k < t.length; k++) dv.setUint8(o + k, t.charCodeAt(k)); };
+      w(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 2, true);
+      for (i = 0; i < n; i++) { var x = Math.max(-1, Math.min(1, out[i])); dv.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7FFF, true); }
+      return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok({ url: r.result, total: ab.duration }); }; r.readAsDataURL(new Blob([dv], { type: 'audio/wav' })); });
+    });
+  }
+  // Son de l'écran d'ouverture, choisi par un responsable (gardé dans daara_contenu/intro).
   function editerIntro() {
-    var a = C('intro'), nouveau = null;
-    ouvrir('<h2>🎵 Xasida bu ubbi bi</h2><p class="muted" style="margin-top:-6px">Dafay dox bu nit bësee « Bismillah · Dugg » ci page bu njëkk bi. Tànnal benn audio bu gàtt (5 ba 30 saa, 700 Ko lu ëpp).</p><form id="fIn">' +
+    var a = C('intro'), nouveau = null, brut = null;
+    ouvrir('<h2>🎵 Xasida bu ubbi bi</h2><p class="muted" style="margin-top:-6px">Dafay dox bu nit bësee « Bismillah · Dugg ». Tànnal xasida bi : application bi dina jël ay saa rekk ci biir, te dagg ko ci boppam.</p><form id="fIn">' +
       '<label for="inF">Fichier audio (mp3, m4a…)</label><input id="inF" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav">' +
+      '<div class="row" style="gap:12px;margin-top:8px"><div style="flex:1"><label for="inD">Tambali ci (saa)</label><input id="inD" type="number" min="0" step="1" value="0"></div>' +
+      '<div style="flex:1"><label for="inL">Ñaata saa</label><select id="inL"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select></div></div>' +
       '<div id="inEcoute" style="margin-top:10px">' + (a.audio ? '<audio controls src="' + esc(a.audio) + '" style="width:100%"></audio>' : '<p class="muted">Amagul xasida.</p>') + '</div>' +
       boutons() + (a.audio ? '<button type="button" class="btn rouge petit" style="margin-top:10px" id="inFar">Far xasida bi</button>' : '') + '</form>', function () {
+      var err = document.getElementById('mErr'), ec = document.getElementById('inEcoute');
+      function preparer() {
+        if (!brut) return;
+        ec.innerHTML = '<p class="muted">Mu ngi koy dagg…</p>'; nouveau = null;
+        couperAudio(brut, +v('inD') || 0, +v('inL') || 5).then(function (r) {
+          nouveau = r.url; err.textContent = '';
+          ec.innerHTML = '<audio controls src="' + nouveau + '" style="width:100%"></audio><small class="muted">Xasida bi yépp : ' + Math.round(r.total) + ' saa. Déglul ko, te soppi « Tambali ci » su la neexul.</small>';
+        }).catch(function () { ec.innerHTML = ''; err.textContent = 'Audio bii mënul a ubbiku. Jéemal beneen (mp3 walla m4a).'; });
+      }
       document.getElementById('inF').onchange = function () {
-        var f = this.files[0], err = document.getElementById('mErr'); if (!f) return;
-        if (f.size > 700 * 1024) { err.textContent = 'Fichier bi réy na lool (' + Math.round(f.size / 1024) + ' Ko). Dagg ko ba mu des 5 ba 20 saa.'; this.value = ''; return; }
-        var r = new FileReader(); r.onload = function () { nouveau = r.result; err.textContent = ''; document.getElementById('inEcoute').innerHTML = '<audio controls src="' + nouveau + '" style="width:100%"></audio>'; }; r.readAsDataURL(f);
+        var f = this.files[0]; if (!f) return;
+        if (f.size > 40 * 1024 * 1024) { err.textContent = 'Fichier bi réy na lool.'; return; }
+        var r = new FileReader(); r.onload = function () { brut = r.result; preparer(); }; r.readAsArrayBuffer(f);
       };
+      document.getElementById('inD').onchange = preparer; document.getElementById('inL').onchange = preparer;
       var far = document.getElementById('inFar');
       if (far) far.onclick = function () { if (confirm('Far xasida bi ?')) sauver('intro', { audio: '' }).then(function () { localStorage.removeItem('dmmw.introAudio'); fermer(); toast('Xasida bi far nañ ko'); }); };
       document.getElementById('fIn').onsubmit = function (e) {
-        e.preventDefault(); if (!nouveau) { fermer(); return; }
+        e.preventDefault(); if (!nouveau) { if (brut) err.textContent = 'Xaaral tuuti, mu ngi koy waajal…'; else fermer(); return; }
         sauver('intro', { audio: nouveau, maj: Date.now() }).then(function () { fermer(); toast('Xasida bi denc nañ ko'); });
       };
     });
