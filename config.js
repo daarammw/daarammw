@@ -16,4 +16,4 @@ self.DMMW_MENSUALITE = 2000;
 // Clé publique « Web Push » (Firebase → Paramètres du projet → Cloud Messaging → Certificats Web Push).
 self.DMMW_VAPID = 'BKZRJjCW2HOZVMGy0VIhDqujOxpyOOQi5_Lui_Iri-vffAuMm74hudvMhUnzZ6WgVOwsYkJJhf2MOOo7S_hsMjY';
 // Son joué à l'ouverture (xasida court, 5 à 30 secondes), ex. 'audio/intro.mp3'. Vide = pas de son.
-self.DMMW_INTRO_AUDIO = '';
+self.DMMW_INTRO_AUDIO = 'audio/intro.m4a';
