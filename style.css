@@ -392,3 +392,19 @@ body { background-color: var(--fond); background-image: url("data:image/svg+xml,
 .onglets a { text-align: center; padding: 9px 4px; border-radius: 11px; text-decoration: none; font-weight: 700; font-size: 14px; color: var(--doux); }
 .onglets a.on { background: var(--vert); color: #fff; }
 .maj-ban { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 60; border: 0; background: var(--vert); color: #fff; font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 30px; box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; }
+
+/* Kurel avec photo de couverture */
+.kurel-carre.photo { background-size: cover; background-position: center 15%; justify-content: flex-end; align-items: stretch; padding: 0; }
+.kurel-carre.photo::before { content: ''; position: absolute; inset: 0; right: 0; top: 0; width: auto; height: auto; border-radius: 0; background: linear-gradient(180deg, rgba(0,56,115,0) 30%, rgba(0,56,115,.55) 60%, rgba(0,40,90,.95) 100%); }
+.kurel-carre.photo .kc-bas { position: relative; padding: 10px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; }
+.kurel-carre.photo h2 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.kurel-carre.photo .kc-pc { position: absolute; top: 8px; right: 8px; background: linear-gradient(180deg, #E9B949, #C8922A); color: #fff; font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,.25); z-index: 1; }
+.kurel-carre.photo .live-pt { top: 34px; }
+.kurel-carre.photo .sa { z-index: 1; background: rgba(0,40,90,.7); }
+.couv-k { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 10; background-size: cover; background-position: center; margin: 4px 0 14px; box-shadow: 0 10px 24px rgba(0,56,115,.25); display: flex; align-items: flex-end; }
+.couv-k::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,56,115,0) 35%, rgba(0,56,115,.6) 65%, rgba(0,35,80,.96) 100%); }
+.couv-k .ck-logo { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.ck-bas { position: relative; padding: 14px; color: #fff; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.ck-bas b { font-size: 34px; line-height: 1; font-weight: 900; letter-spacing: 1px; text-shadow: 0 3px 10px rgba(0,0,0,.4); }
+.ck-or { background: linear-gradient(180deg, #E9B949, #C8922A); color: #fff; font-weight: 800; font-size: 14px; padding: 3px 12px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.ck-bas small { opacity: .9; font-size: 12px; }
