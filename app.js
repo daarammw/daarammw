@@ -396,11 +396,14 @@
     var h = '<a class="retour" href="#/kaamil">' + I.retour + ' Kaamil</a><h1 class="a">Jukki yi (30)</h1><p class="muted" style="margin-top:-6px">Ñaari hizb ci jukki bu nekk · 60 hizb</p><div class="grille-j">';
     for (var i = 0; i < 30; i++) {
       var x = k.jukki[i] || {}, h1 = 2 * i + 1, h2 = h1 + 1, fini = k.hizb[h1 - 1] === '1' && k.hizb[h2 - 1] === '1';
-      h += '<div class="jukki ' + (fini ? 'fini' : (x.nom ? 'pris' : '')) + '"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><a href="#/jukki/' + (i + 1) + '" style="text-decoration:none"><b>Jukki ' + (i + 1) + (fini ? ' ✓' : '') + '</b></a>' +
-        (S.admin ? '<button class="lien" data-act="jukki" data-i="' + i + '" aria-label="Jox jukki ' + (i + 1) + '">✎</button>' : '') + '</div>' +
-        '<small>' + esc(debutHizb(h1)) + '</small><span class="nom">' + (x.nom ? esc(x.nom) : '<span class="muted">Kenn jëlagu ko</span>') + '</span>' +
-        '<div class="hizbs">' + [h1, h2].map(function (n) { var lu = k.hizb[n - 1] === '1'; return '<span class="' + (lu ? 'lu' : '') + '">' + (lu ? '✓ ' : '') + 'Hizb ' + n + '</span>'; }).join('') + '</div>' +
-        '<a class="btn petit plein" style="margin-top:8px" href="#/jukki/' + (i + 1) + '">Jàng</a></div>';
+      var arN = String(i + 1).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
+      h += '<div class="kaaw jk' + (fini ? ' fini' : '') + '"><span class="kaaw-cadre">' +
+        (S.admin ? '<button class="jk-edit" data-act="jukki" data-i="' + i + '" aria-label="Jox jukki ' + (i + 1) + '">✎</button>' : '') +
+        '<span class="kaaw-haut">الجُزْءُ <span class="jk-n">' + arN + '</span></span>' +
+        '<a class="kaaw-ovale" href="#/jukki/' + (i + 1) + '"><b>Jukki ' + (i + 1) + (fini ? ' ✓' : '') + '</b><small>' + esc(debutHizb(h1)) + '</small>' +
+        '<span class="jk-hizb">' + [h1, h2].map(function (n) { var lu = k.hizb[n - 1] === '1'; return '<span class="' + (lu ? 'lu' : '') + '">' + (lu ? '✓ ' : '') + 'Hizb ' + n + '</span>'; }).join('') + '</span></a>' +
+        '<span class="jk-nom">' + (x.nom ? esc(x.nom) : 'Kenn jëlagu ko') + '</span>' +
+        '<a class="jk-jang" href="#/jukki/' + (i + 1) + '">Jàng</a></span></div>';
     }
     return h + '</div>';
   }
