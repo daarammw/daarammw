@@ -14,4 +14,4 @@ self.DMMW_ADMIN_UIDS = ['d9ZFKWIieZgRMDGOpatmLhl0Fee2'];
 // Montant de la mensualité (francs CFA).
 self.DMMW_MENSUALITE = 2000;
 // Clé publique « Web Push » (Firebase → Paramètres du projet → Cloud Messaging → Certificats Web Push).
-self.DMMW_VAPID = '';
+self.DMMW_VAPID = 'BKZRJjCW2HOZVMGy0VIhDqujOxpyOOQi5_Lui_Iri-vffAuMm74hudvMhUnzZ6WgVOwsYkJJhf2MOOo7S_hsMjY';
