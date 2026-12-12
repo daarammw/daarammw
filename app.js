@@ -31,6 +31,48 @@
     }
   } catch (e) { console.warn('Firebase indisponible', e); }
 
+  // ---------- notifications (Firebase Cloud Messaging) ----------
+  var NOTIF = {
+    vapid: window.DMMW_VAPID || '',
+    ios: /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+    standalone: window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+    possible: function () { return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window && !!fb.messaging; },
+    etat: function () { return this.possible() ? Notification.permission : 'non'; }
+  };
+  var messaging = null;
+  function msg() {
+    if (!messaging && NOTIF.possible()) { try { messaging = fb.app('daara-mmw').messaging(); messaging.onMessage(function (p) { var n = p.notification || {}; toast((n.title ? n.title + ' — ' : '') + (n.body || '')); }); } catch (e) { messaging = null; } }
+    return messaging;
+  }
+  function enregistrerJeton() {
+    if (!S.user || !NOTIF.vapid || NOTIF.etat() !== 'granted' || !msg()) return Promise.resolve(null);
+    return navigator.serviceWorker.register('firebase-messaging-sw.js', { scope: './' }).then(function (reg) {
+      return messaging.getToken({ vapidKey: NOTIF.vapid, serviceWorkerRegistration: reg });
+    }).then(function (t) {
+      if (!t) return null;
+      localStorage.setItem('dmmw.jeton', t);
+      return db.collection('daara_jetons').doc(t).set({ uid: S.user.uid, t: Date.now() }).then(function () { return t; });
+    });
+  }
+  function activerNotifs() {
+    if (!NOTIF.possible()) { toast(NOTIF.ios && !NOTIF.standalone ? 'Njëkk def application bi ci sa écran (Partager → Sur l’écran d’accueil), te ubbi ko fa.' : 'Sa téléphone mënul jot notifications ci navigateur bii.'); return; }
+    if (!NOTIF.vapid) { toast('Notifications yi waajaguñu.'); return; }
+    Notification.requestPermission().then(function (r) {
+      if (r !== 'granted') { toast('Mayoo notifications yi. Mën nga leen ubbi ci paramètres téléphone bi.'); rendre(); return; }
+      return enregistrerJeton().then(function () { toast('Notifications yi ubbiku nañu ✓'); rendre(); });
+    }).catch(function (e) { console.warn(e); toast('Notifications yi mënuñu ubbiku. Jéemaatal.'); });
+  }
+  function blocNotifs() {
+    if (!NOTIF.vapid) return '';
+    var e = NOTIF.etat(), t;
+    if (e === 'granted') t = '<p class="muted" style="margin:6px 0 0">✓ Ubbi nañu. Dinga jot benn message bu affiche guddi àjjuma bu bees génnee, walla bu responsable yi bindee benn xibaar.</p>';
+    else if (e === 'denied') t = '<p class="muted" style="margin:6px 0 0">Tëj nga leen. Ngir ubbi leen : paramètres téléphone bi → Notifications → DAARA MMW.</p>';
+    else if (e === 'non' && NOTIF.ios && !NOTIF.standalone) t = '<p class="muted" style="margin:6px 0 0">Ci iPhone ak iPad : njëkk def application bi ci sa écran (Safari → Partager → « Sur l’écran d’accueil »), ubbi ko ci icône bi, te dellu fii.</p>';
+    else if (e === 'non') t = '<p class="muted" style="margin:6px 0 0">Navigateur bii mënul jot notifications. Jéemal ak Chrome walla Safari.</p>';
+    else t = '<p class="muted" style="margin:6px 0 10px">Jot benn message ci sa téléphone bu affiche guddi àjjuma bu bees génnee.</p><button class="btn plein petit" data-act="notifs">🔔 Ubbi notifications yi</button>';
+    return '<section class="card"><b>🔔 Notifications</b>' + t + '</section>';
+  }
+
   var S = {
     pret: false, user: null, membre: null, membreCharge: false, admin: false, superAdmin: false,
     contenu: {}, paiements: {}, membres: [], admins: {},
@@ -102,7 +144,7 @@
   if (auth) auth.onAuthStateChanged(function (u) {
     S.user = u; S.membre = null; S.membreCharge = false; S.contenu = {}; S.paiements = {};
     S.superAdmin = !!(u && (u.email === tel(window.DMMW_ADMIN_TEL) + DOM || (window.DMMW_ADMIN_UIDS || []).indexOf(u.uid) >= 0)); S.admin = S.superAdmin;
-    if (u) ecouter(); else { arreter(); modeAuth = 'dugg'; }
+    if (u) { ecouter(); setTimeout(function () { enregistrerJeton().catch(function () {}); }, 2500); } else { arreter(); modeAuth = 'dugg'; }
     S.pret = true; rendre();
   }); else { S.pret = true; }
 
@@ -240,8 +282,11 @@
     var x = new Date(t); return x.getDate() + ' ' + MOIS_LONG[x.getMonth()] + ' ' + x.getFullYear();
   }
   function pageAccueil() {
-    var a = C('affiche');
-    var h = '<div class="affiche a" id="affiche">' +
+    var a = C('affiche'), ne = NOTIF.etat();
+    var h = (NOTIF.vapid && !localStorage.getItem('dmmw.notifbye') && (ne === 'default' || (ne === 'non' && NOTIF.ios && !NOTIF.standalone)) ?
+      '<div class="notif-ban a"><span>🔔</span><div><b>Bëgg nga xam bu guddi àjjuma amee ?</b><small>' + (ne === 'default' ? 'Ubbi notifications yi, dinga jot benn message ci sa téléphone.' : 'Njëkk def application bi ci sa écran (Partager → « Sur l’écran d’accueil »), te ubbi ko fa.') + '</small>' +
+      (ne === 'default' ? '<button class="btn plein petit" data-act="notifs">Ubbi ko</button>' : '') + '</div><button class="suppr" data-act="notifbye" aria-label="Tëj">×</button></div>' : '') +
+      '<div class="affiche a" id="affiche">' +
       (a.image ? '<img src="' + esc(a.image) + '" alt="Affiche ' + esc(a.titre || 'guddi àjjuma') + '">' :
         '<div class="vide"><img src="img/logo.png" alt=""><b>GUDDI ÀJJUMA</b><span>Affiche bu bees dina feeñ fii.</span></div>') +
       '<span class="badge">GUDDI ÀJJUMA</span>' + rebours(a) + '</div>';
@@ -498,6 +543,7 @@
     var m = S.membre;
     var h = '<h1>Sama compte</h1><section class="card"><b style="font-size:18px">' + esc(m.nom) + '</b><p class="muted" style="margin:4px 0 12px">' + esc(nomGroupe(m.kurel)) + ' · ' + esc(m.contact || S.user.email) + (S.admin ? ' · <span class="tag or">Responsable</span>' : '') + '</p>' +
       '<p class="muted" style="margin:0 0 12px;word-break:break-all">UID : <b style="user-select:all">' + esc(S.user.uid) + '</b> <button class="lien" data-act="copieruid">Copier</button></p>' + '<div class="row"><button class="btn ligne petit" data-act="profil">Soppi sama tur / kurel</button><button class="btn rouge petit" data-act="sortir">Génn</button></div></section>';
+    h += blocNotifs();
     h += '<section class="card"><b>Def application bi ci sa écran</b><p class="muted" style="margin:6px 0 0">Android (Chrome) : menu ⋮ → « Ajouter à l’écran d’accueil ». iPhone (Safari) : bouton partage → « Sur l’écran d’accueil ».</p></section>';
     if (S.admin) {
       h += '<h2>Membres yi (' + S.membres.length + ')</h2><section class="card">';
@@ -677,6 +723,8 @@
     if (a === 'sortir') { auth.signOut(); location.hash = '#/'; return; }
     if (a === 'profil') return editerProfil();
     if (a === 'taille') { localStorage.setItem('dmmw.taille', String(Math.max(18, Math.min(44, taille() + +b.getAttribute('data-d'))))); rendreMaintenant(); return; }
+    if (a === 'notifs') { activerNotifs(); return; }
+    if (a === 'notifbye') { localStorage.setItem('dmmw.notifbye', '1'); rendre(); return; }
     if (a === 'copieruid') { (navigator.clipboard ? navigator.clipboard.writeText(S.user.uid) : Promise.reject()).then(function () { toast('UID bi copié na'); }, function () { toast('Tëj sa baram ci UID bi ngir copier ko'); }); return; }
     if (!S.admin) return;
     switch (a) {
