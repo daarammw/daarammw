@@ -1,15 +1,16 @@
-name: Julli
+name: Veille notifications
+# Tourne ~6 h d'affilée ; relancé chaque heure (le suivant attend la fin du précédent).
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 concurrency:
-  group: julli
+  group: veille
   cancel-in-progress: false
 jobs:
-  envoyer:
+  veiller:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,7 +24,7 @@ jobs:
           node-version: 20
       - run: npm install --no-save --no-audit --no-fund firebase-admin@12
         working-directory: outils
-      - run: node julli.js
+      - run: node veille.js
         working-directory: outils
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
