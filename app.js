@@ -613,6 +613,28 @@
 
   // ---------- fenêtres ----------
   var modal = document.getElementById('modal');
+
+  // ---------- mise à jour automatique ----------
+  // L'application installée sur l'écran d'accueil garde l'ancienne page en mémoire : on compare
+  // la version chargée (?v= du script) à version.json, lu sans cache, et on recharge si elle a changé.
+  var VERSION = (function () { var sc = document.querySelector('script[src*="app.js?v="]'); var m = sc && /[?&]v=(\d+)/.exec(sc.getAttribute('src')); return m ? m[1] : ''; })();
+  var majVue = false;
+  function verifierVersion() {
+    if (!VERSION || !window.fetch) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.v || d.v === VERSION || +d.v < +VERSION) return;
+      var u = location.pathname + '?v=' + d.v + location.hash;
+      var deja = sessionStorage.getItem('dmmw.maj') === d.v; // évite une boucle si le serveur n'est pas encore à jour
+      if (modal.hidden && !deja) { sessionStorage.setItem('dmmw.maj', d.v); location.replace(u); return; }
+      if (majVue) return; majVue = true;
+      var b = document.createElement('button'); b.className = 'maj-ban'; b.textContent = '✨ Version bu bees am na — bës fii';
+      b.onclick = function () { location.replace(u); }; document.body.appendChild(b);
+    }).catch(function () {});
+  }
+  setTimeout(verifierVersion, 1500);
+  setInterval(verifierVersion, 5 * 60000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') verifierVersion(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) verifierVersion(); });
   function ouvrir(html, lier) {
     modal.innerHTML = '<div class="boite" role="dialog" aria-modal="true">' + html + '</div>'; modal.hidden = false;
     modal.onclick = function (e) { if (e.target === modal || e.target.hasAttribute('data-fermer')) fermer(); };
