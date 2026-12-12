@@ -359,24 +359,22 @@
   function pageProgramme(k) {
     var p = prog(k), c = compter(p.xasidas), KK = KURELS[+k[1] - 1], nomK = KK.nom;
     var h = '<a class="retour" href="#/kurel">' + I.retour + ' Kurel yi</a>' + (KK.affiche ?
-      '<img class="couv-aff a" src="' + KK.affiche + '" alt="' + nomK + ' · ' + esc(p.titre) + '"><p class="muted" style="margin:-4px 0 12px;text-align:center">' + esc(p.titre) + ' · ' + p.xasidas.length + ' xasida</p>' : KK.couv ?
+      '<img class="couv-aff a" src="' + KK.affiche + '" alt="' + nomK + ' · ' + esc(p.titre) + '">' : KK.couv ?
       '<div class="couv-k a" style="background-image:url(' + KK.couv + ')"><img class="ck-logo" src="img/logo.png" alt=""><div class="ck-bas"><b>' + nomK.toUpperCase() + '</b><span class="ck-or">' + esc(p.titre) + '</span><small>Daara Miftahoul Mounah Wassoul · ' + p.xasidas.length + ' xasida</small></div></div>' :
       '<h1>' + esc(p.titre) + '</h1><p class="muted" style="margin-top:-8px">' + nomK + ' · ' + p.xasidas.length + ' xasida</p>');
     if (S.admin) h += '<div class="row" style="margin-bottom:12px"><button class="btn petit" data-act="xadd" data-k="' + k + '">+ Yokk xasida</button><button class="btn ligne petit" data-act="ptitre" data-k="' + k + '">Soppi tur programme bi</button></div>';
     // (les compteurs sont affichés sous la liste, en pastilles de couleur sans texte)
-    h += '<section class="card a">';
+    h += '<section class="card a"><h2 class="prog-t">' + esc(p.titre) + '</h2>';
     if (!p.xasidas.length) h += '<p class="muted">Programme bi bindagul.</p>';
     p.xasidas.forEach(function (x, i) {
       var s = statut(x), lib = { ok: 'Répété nañ ko', en: 'Ñu ngi koy répété', ko: 'Répétéwuñu ko' }[s];
       h += '<div class="xas"><span class="num">' + (i + 1) + '</span><div class="txt"><div class="titre">' + esc(x.titre) + '</div>' +
         (x.source ? '<div class="source">Jàng : ' + esc(x.source) + '</div>' : '') +
-        (s === 'en' && (x.zone || x.depuis) ? '<span class="zone">⏱ ' + esc(x.zone || '') + (x.zone && x.depuis ? ' · ' : '') + (x.depuis ? 'tambali : ' + esc(depuis(x.depuis)) : '') + '</span>' : '') +
         (S.admin ? '<div class="adm"><button data-act="xedit" data-k="' + k + '" data-i="' + i + '">✎ Soppi</button><button data-act="xup" data-k="' + k + '" data-i="' + i + '">↑</button><button data-act="xdown" data-k="' + k + '" data-i="' + i + '">↓</button><button data-act="xdel" data-k="' + k + '" data-i="' + i + '">Far</button></div>' : '') +
         '</div>' + (S.admin ? '<button class="cloche ' + s + '" data-act="xcycle" data-k="' + k + '" data-i="' + i + '" title="' + lib + ' (bës ngir soppi)" aria-label="' + lib + '">' : '<span class="cloche ' + s + '" title="' + lib + '" aria-label="' + lib + '">') +
         I.cloche + (S.admin ? '</button>' : '</span>') + '</div>';
     });
     h += '</section><div class="pts-bas a" aria-label="Répété nañ ko : ' + c.ok + ', ñu ngi koy répété : ' + c.en + ', répétéwuñu ko : ' + c.ko + '"><span><i class="ok"></i>' + c.ok + '</span><span><i class="en"></i>' + c.en + '</span><span><i class="ko"></i>' + c.ko + '</span></div>';
-    if (S.admin && p.xasidas.length) h += '<p class="muted">Bës ci cloche bi ngir soppi : rouge → orange (ñu ngi koy répété) → vert (pare).</p>';
     return h;
   }
 
@@ -726,12 +724,11 @@
       '<label for="xT">Turu xasida bi</label><input id="xT" required maxlength="120" value="' + esc(x.titre || '') + '" placeholder="Ex : Jazbul Quluub">' +
       '<label for="xS">Ku ko jàng (source)</label><input id="xS" maxlength="120" value="' + esc(x.source || '') + '" placeholder="Ex : Serigne Bola Mbaye">' +
       '<label for="xSt">Répétition</label><select id="xSt"><option value="ko"' + (statut(x) === 'ko' ? ' selected' : '') + '>Répétéwuñu ko (rouge)</option><option value="en"' + (statut(x) === 'en' ? ' selected' : '') + '>Ñu ngi koy répété (orange)</option><option value="ok"' + (statut(x) === 'ok' ? ' selected' : '') + '>Répété nañ ko ba pare (vert)</option></select>' +
-      '<label for="xZ">Waxtu / fan (bu ñu koy répété)</label><input id="xZ" maxlength="120" value="' + esc(x.zone || '') + '" placeholder="Ex : Àllarba 21h–23h, kër Serigne bi">' +
       boutons() + '</form>', function () {
       document.getElementById('fX').onsubmit = function (e) {
         e.preventDefault();
         var t = v('xT').trim(); if (!t) return;
-        var st = v('xSt'), n = { id: x.id || uid(), titre: t, source: v('xS').trim(), statut: st, zone: v('xZ').trim(), depuis: st === 'en' ? (x.statut === 'en' && x.depuis ? x.depuis : Date.now()) : null, fini: st === 'ok' ? (x.statut === 'ok' && x.fini ? x.fini : Date.now()) : null };
+        var st = v('xSt'), n = { id: x.id || uid(), titre: t, source: v('xS').trim(), statut: st, zone: '', depuis: st === 'en' ? (x.statut === 'en' && x.depuis ? x.depuis : Date.now()) : null, fini: st === 'ok' ? (x.statut === 'ok' && x.fini ? x.fini : Date.now()) : null };
         var l = p.xasidas.slice(); if (i == null) l.push(n); else l[i] = n;
         var change = statut(x) !== st && i != null || (i == null && st !== 'ko');
         sauver(k, { titre: p.titre, xasidas: l }).then(function () { fermer(); if (change) xibaarStatut(k, n); });
