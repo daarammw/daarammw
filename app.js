@@ -195,7 +195,7 @@
     var q = (location.hash.split('?')[1] || '').match(/s=(\d+)/);
     if (q && aDefiler !== location.hash) { var el = document.getElementById('s-' + q[1]); if (el) { aDefiler = location.hash; el.scrollIntoView(); window.scrollBy(0, -120); } }
     Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) {
-      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : t === '/kaamil' ? (r === t || r.indexOf('/jang') === 0 || r.indexOf('/jukki') === 0 || r === '/suuraat' || r === '/jukkiyi') : r === t);
+      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : t === '/julli' ? (r === t || r === '/mensualite') : t === '/kaamil' ? (r === t || r.indexOf('/jang') === 0 || r.indexOf('/jukki') === 0 || r === '/suuraat' || r === '/jukkiyi') : r === t);
     });
   }
   window.addEventListener('hashchange', function () { aDefiler = null; window.scrollTo(0, 0); rendre(); });
@@ -372,7 +372,7 @@
   // La mensualité est fermée tant qu'un responsable ne l'a pas ouverte (réglage gardé dans le document « affiche »).
   function mensOuverte() { return C('affiche').mensOuvert === true; }
   function pageMens() {
-    var h = '<h1 class="a">Mensualité</h1>';
+    var h = ongletsJulli('/mensualite') + '<h1 class="a">Mensualité</h1>';
     if (mensOuverte()) return h + (S.admin ? '<div class="row a" style="margin-bottom:10px"><button class="btn ligne petit" data-act="mensbascule">🔒 Tëj mensualité bi</button></div>' : '') + panneauMens();
     return h + '<section class="card ferme a"><div class="cadenas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>' +
       '<h2>Mensualité bi tëj na</h2><p class="muted">Dina ubbiku bu ndigal bi ñëwee. Jërëjëf ci sa muñ.</p>' +
@@ -552,11 +552,14 @@
     var b = jourJulli(new Date(Date.now() + 864e5)); return b && b.liste[0];
   }
   function dateHijri() { try { return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); } catch (e) { return ''; } }
+  function ongletsJulli(r) {
+    return '<div class="onglets a"><a href="#/julli" class="' + (r === '/julli' ? 'on' : '') + '">🕌 Waxtu julli yi</a><a href="#/mensualite" class="' + (r === '/mensualite' ? 'on' : '') + '">💳 Mensualité</a></div>';
+  }
   function pageJulli() {
     var a = jourJulli(new Date());
     if (!a) return '<p class="muted">Waxtu julli yi mënuñu feeñ.</p>';
     var pj = prochaineJulli(), dj = localStorage.getItem('dmmw.julli') !== '0';
-    var h = '<div class="julli-hero a"><div class="jh-fond"></div><div class="jh-txt"><span class="jh-ar">السَّلَامُ عَلَيْكُمْ</span><b>Jàmm ak salaam, mbokk taalibe bi</b>' +
+    var h = ongletsJulli('/julli') + '<div class="julli-hero a"><div class="jh-fond"></div><div class="jh-txt"><span class="jh-ar">السَّلَامُ عَلَيْكُمْ</span><b>Jàmm ak salaam, mbokk taalibe bi</b>' +
       '<small>' + esc(dateWo(new Date().toISOString().slice(0, 10))) + (dateHijri() ? ' · ' + dateHijri() : '') + '</small>' +
       (pj ? '<div class="jh-proch"><small>Julli bi ci topp</small><b>' + pj.wo + ' <span>' + pj.ar + '</span></b><i>' + hm(pj.t) + ' · ci ' + dansMin(pj.t) + '</i></div>' : '') + '</div></div>';
     h += '<section class="card julli-liste a">';
