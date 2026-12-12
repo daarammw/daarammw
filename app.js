@@ -138,6 +138,7 @@
     else if (r === '/kurel') html = pageKurels();
     else if (r === '/mensualite') html = pageMens();
     else if (r === '/kaamil') html = pageKaamil();
+    else if (/^\/jukki\/\d+$/.test(r) && +r.slice(7) >= 1 && +r.slice(7) <= 30) html = pageJukki(+r.slice(7));
     else if (/^\/jang\/\d+$/.test(r) && +r.slice(6) >= 1 && +r.slice(6) <= 60) html = pageJang(+r.slice(6));
     else if (r === '/compte') html = pageCompte();
     else html = pageAccueil();
@@ -149,7 +150,7 @@
     var q = (location.hash.split('?')[1] || '').match(/s=(\d+)/);
     if (q && aDefiler !== location.hash) { var el = document.getElementById('s-' + q[1]); if (el) { aDefiler = location.hash; el.scrollIntoView(); window.scrollBy(0, -120); } }
     Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) {
-      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : t === '/kaamil' ? (r === t || r.indexOf('/jang') === 0) : r === t);
+      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : t === '/kaamil' ? (r === t || r.indexOf('/jang') === 0 || r.indexOf('/jukki') === 0) : r === t);
     });
   }
   window.addEventListener('hashchange', function () { aDefiler = null; window.scrollTo(0, 0); rendre(); });
@@ -376,25 +377,53 @@
       .catch(function () { delete TEXTE['c' + n]; TEXTE['e' + n] = 1; rendre(); });
   }
   function debutHizb(n) { var x = HZ[n - 1]; return x ? SOUR[x[0] - 1][0] + ' ' + x[1] : ''; }
+  // Kaamil scanné (mushaf du Sénégal) : un dossier d'images par jukki ; window.DMMW_PAGES[j] = nombre de pages.
+  var PAGES = window.DMMW_PAGES || {};
+  function dernierJ() { var n = parseInt(localStorage.getItem('dmmw.jukki') || '1', 10); return n >= 1 && n <= 30 ? n : 1; }
   function pageKaamil() {
-    var k = kaamil(), nlu = nbLus(k), pc = Math.round(nlu * 100 / 60), der = dernier();
+    var k = kaamil(), nlu = nbLus(k), pc = Math.round(nlu * 100 / 60), der = dernierJ();
     var h = '<h1 class="a">Kaamil</h1><section class="card a"><div class="row" style="justify-content:space-between"><b>Hizb yi ñu jàng</b><b>' + nlu + ' / 60</b></div>' +
       '<div class="barre"><i style="width:' + pc + '%"></i></div><p class="muted" style="margin:0 0 12px">Kaamil yi ñu jàng ba mat : <b>' + k.yoon + '</b></p>' +
-      '<a class="btn plein" href="#/jang/' + der + '">' + I.livre + (der > 1 ? ' Kontinye : Hizb ' + der : ' Jàng Kaamil bi') + '</a>' +
+      '<a class="btn plein" href="#/jukki/' + der + '">' + I.livre + (der > 1 ? ' Kontinye : Jukki ' + der : ' Jàng Kaamil bi') + '</a>' +
       (S.admin ? '<div class="row" style="margin-top:10px"><button class="btn ligne petit" data-act="kfin">Kaamil bi mat na</button></div>' : '') + '</section>';
-    h += '<h2>Jukki yi (30) · Hizb yi (60)</h2><div class="grille-j">';
+    h += '<h2>Jukki yi (30) · ñaari hizb ci bu nekk</h2><div class="grille-j">';
     for (var i = 0; i < 30; i++) {
       var x = k.jukki[i] || {}, h1 = 2 * i + 1, h2 = h1 + 1, fini = k.hizb[h1 - 1] === '1' && k.hizb[h2 - 1] === '1';
-      h += '<div class="jukki ' + (fini ? 'fini' : (x.nom ? 'pris' : '')) + '"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>Jukki ' + (i + 1) + (fini ? ' ✓' : '') + '</b>' +
+      h += '<div class="jukki ' + (fini ? 'fini' : (x.nom ? 'pris' : '')) + '"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><a href="#/jukki/' + (i + 1) + '" style="text-decoration:none"><b>Jukki ' + (i + 1) + (fini ? ' ✓' : '') + '</b></a>' +
         (S.admin ? '<button class="lien" data-act="jukki" data-i="' + i + '" aria-label="Jox jukki ' + (i + 1) + '">✎</button>' : '') + '</div>' +
         '<small>' + esc(debutHizb(h1)) + '</small><span class="nom">' + (x.nom ? esc(x.nom) : '<span class="muted">Kenn jëlagu ko</span>') + '</span>' +
-        '<div class="hizbs">' + [h1, h2].map(function (n) { return '<a href="#/jang/' + n + '" class="' + (k.hizb[n - 1] === '1' ? 'lu' : '') + '">' + (k.hizb[n - 1] === '1' ? '✓ ' : '') + 'Hizb ' + n + '</a>'; }).join('') + '</div></div>';
+        '<div class="hizbs">' + [h1, h2].map(function (n) { var lu = k.hizb[n - 1] === '1'; return '<span class="' + (lu ? 'lu' : '') + '">' + (lu ? '✓ ' : '') + 'Hizb ' + n + '</span>'; }).join('') + '</div>' +
+        '<a class="btn petit plein" style="margin-top:8px" href="#/jukki/' + (i + 1) + '">Jàng</a></div>';
     }
     h += '</div><h2>Suuraat yi (114)</h2><section class="card">';
     SOUR.forEach(function (x, j) {
-      h += '<a class="sour" href="#/jang/' + SHZ[j] + '?s=' + (j + 1) + '"><span class="n">' + (j + 1) + '</span><span class="nm"><b>' + esc(x[0]) + '</b><small class="muted">' + (NAYA[j] || '') + ' aaya · Hizb ' + SHZ[j] + '</small></span><span class="ar">' + esc(SAR[j] || x[1]) + '</span></a>';
+      var jk = Math.ceil(SHZ[j] / 2);
+      h += '<a class="sour" href="#/jukki/' + jk + '"><span class="n">' + (j + 1) + '</span><span class="nm"><b>' + esc(x[0]) + '</b><small class="muted">' + (NAYA[j] || '') + ' aaya · Jukki ' + jk + '</small></span><span class="ar">' + esc(SAR[j] || x[1]) + '</span></a>';
     });
-    return h + '</section><p class="muted" style="text-align:center">Kaamil bi : riwaayu Warsh, mbindum Mujamma‘ Malik Fahd (Madiina).</p>';
+    return h + '</section>';
+  }
+  function pageJukki(j) {
+    localStorage.setItem('dmmw.jukki', String(j));
+    var k = kaamil(), h1 = 2 * j - 1, h2 = 2 * j, n = PAGES[j] || 0, x = k.jukki[j - 1] || {};
+    var h = '<a class="retour" href="#/kaamil">' + I.retour + ' Kaamil</a>' +
+      '<div class="jang-barre"><a class="btn ligne petit" href="#/jukki/' + (j - 1) + '"' + (j === 1 ? ' style="visibility:hidden"' : '') + '>‹</a>' +
+      '<div class="jang-titre"><b>Jukki ' + j + '</b><small>Hizb ' + h1 + ' ak ' + h2 + (x.nom ? ' · ' + esc(x.nom) : '') + (n ? ' · ' + n + ' xët' : '') + '</small></div>' +
+      '<a class="btn ligne petit" href="#/jukki/' + (j + 1) + '"' + (j === 30 ? ' style="visibility:hidden"' : '') + '>›</a></div>';
+    if (n) {
+      var d = ('0' + j).slice(-2);
+      h += '<div class="xet-yi">';
+      for (var p = 1; p <= n; p++) h += '<img class="xet" src="kaamil/jukki/' + d + '/' + ('00' + p).slice(-3) + '.webp" alt="Jukki ' + j + ', xët ' + p + '" loading="' + (p <= 2 ? 'eager' : 'lazy') + '" width="760" height="1037">';
+      h += '</div>';
+    } else {
+      h += '<section class="card"><p>Xët yu Kaamil bi (nataal) agsagul ci jukki bii.</p><p class="muted">Mën nga ko jàng ci mbind Warsh bi :</p>' +
+        '<div class="row"><a class="btn" href="#/jang/' + h1 + '">Hizb ' + h1 + '</a><a class="btn" href="#/jang/' + h2 + '">Hizb ' + h2 + '</a></div></section>';
+    }
+    h += '<div class="jang-fin">' + [h1, h2].map(function (hn) {
+      var lu = k.hizb[hn - 1] === '1';
+      return S.admin ? '<button class="btn ' + (lu ? '' : 'or') + '" data-act="hlu" data-i="' + (hn - 1) + '">' + (lu ? '✓ Jàng nañ hizb ' + hn : 'Wone ne jàng nañ hizb ' + hn) + '</button>' : (lu ? '<span class="tag">✓ Jàng nañ hizb ' + hn + '</span>' : '');
+    }).join('') +
+      '<div class="row" style="justify-content:space-between;width:100%">' + (j > 1 ? '<a class="btn ligne" href="#/jukki/' + (j - 1) + '">‹ Jukki ' + (j - 1) + '</a>' : '<span></span>') + (j < 30 ? '<a class="btn" href="#/jukki/' + (j + 1) + '">Jukki ' + (j + 1) + ' ›</a>' : '') + '</div></div>';
+    return h;
   }
   function taille() { var t = parseInt(localStorage.getItem('dmmw.taille') || '27', 10); return t >= 18 && t <= 44 ? t : 27; }
   function pageJang(n) {
@@ -405,7 +434,7 @@
       '<div class="jang-titre"><b>Hizb ' + n + '</b><small>Jukki ' + jk + (k.jukki[jk - 1] && k.jukki[jk - 1].nom ? ' · ' + esc(k.jukki[jk - 1].nom) : '') + '</small></div>' +
       '<button class="btn ligne petit" data-act="taille" data-d="-2" aria-label="Bind bu ndaw">A−</button><button class="btn ligne petit" data-act="taille" data-d="2" aria-label="Bind bu mag">A+</button>' +
       '<a class="btn ligne petit" href="#/jang/' + Math.min(60, n + 1) + '"' + (n === 60 ? ' style="visibility:hidden"' : '') + '>›</a></div>';
-    var h = '<a class="retour" href="#/kaamil">' + I.retour + ' Kaamil</a>' + barre;
+    var h = '<a class="retour" href="#/jukki/' + jk + '">' + I.retour + ' Jukki ' + jk + '</a>' + barre;
     var d = TEXTE[n];
     if (!d) return h + '<div class="mushaf"><p class="load">' + (TEXTE['e' + n] ? 'Mënuma yeb hizb bi. Seetal sa connexion te yeesal page bi.' : 'Mu ngi yeb…') + '</p></div>';
     h += '<div class="mushaf" style="font-size:' + taille() + 'px"><div class="mushaf-in">';
