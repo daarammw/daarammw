@@ -1,0 +1,29 @@
+name: Julli
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: julli
+  cancel-in-progress: false
+jobs:
+  envoyer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            outils
+            vendor/adhan.umd.min.js
+            julli-commun.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12
+        working-directory: outils
+      - run: node julli.js
+        working-directory: outils
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}

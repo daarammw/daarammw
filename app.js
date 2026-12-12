@@ -51,7 +51,7 @@
     }).then(function (t) {
       if (!t) return null;
       localStorage.setItem('dmmw.jeton', t);
-      return db.collection('daara_jetons').doc(t).set({ uid: S.user.uid, t: Date.now() }).then(function () { return t; });
+      return db.collection('daara_jetons').doc(t).set({ uid: S.user.uid, t: Date.now(), julli: localStorage.getItem('dmmw.julli') !== '0' }).then(function () { return t; });
     });
   }
   function activerNotifs() {
@@ -151,7 +151,7 @@
   // ---------- rendu ----------
   var view = document.getElementById('view'), nav = document.getElementById('nav'), who = document.getElementById('who');
   var rendreEnAttente = false, derniereRoute = null, finAnim = null;
-  setInterval(function () { if (route() === '/' && modal.hidden && S.membre) rendreMaintenant(); }, 30000); // compte à rebours
+  setInterval(function () { if ((route() === '/' || route() === '/julli') && modal.hidden && S.membre) rendreMaintenant(); }, 30000); // compte à rebours
   function rendre() {
     if (rendreEnAttente) return; rendreEnAttente = true;
     requestAnimationFrame(function () { rendreEnAttente = false; rendreMaintenant(); });
@@ -185,6 +185,7 @@
     else if (/^\/jukki\/\d+$/.test(r) && +r.slice(7) >= 1 && +r.slice(7) <= 30) html = pageJukki(+r.slice(7));
     else if (/^\/jang\/\d+$/.test(r) && +r.slice(6) >= 1 && +r.slice(6) <= 60) html = pageJang(+r.slice(6));
     else if (r === '/compte') html = pageCompte();
+    else if (r === '/julli') html = pageJulli();
     else html = pageAccueil();
     if (r !== derniereRoute) { // animation seulement quand on ouvre une page, pas à chaque mise à jour
       derniereRoute = r; view.classList.add('anim'); clearTimeout(finAnim);
@@ -298,6 +299,8 @@
         (a.details ? '<p>' + esc(a.details) + '</p>' : '') + '</section>';
     }
     if (S.admin) h += '<div class="row" style="justify-content:center;margin-bottom:10px"><button class="btn or petit" data-act="affiche">Soppi affiche bi</button></div>';
+    var pj = prochaineJulli();
+    if (pj) h += '<a class="julli-une a" href="#/julli"><span class="ji">🕌</span><span><small>Julli bi ci topp · Touba</small><b>' + pj.wo + ' · ' + hm(pj.t) + '</b></span><span class="jr">' + dansMin(pj.t) + '</span></a>';
     // Kaamil de la semaine
     var k = kaamil(), nlu = nbLus(k), pk = Math.round(nlu * 100 / 60);
     h += '<a class="card kaamil-une a" href="#/kaamil"><div class="row" style="justify-content:space-between"><b>' + I.livre + ' Kaamilu ayu bés bi</b><b>' + nlu + ' / 60 hizb</b></div>' +
@@ -537,6 +540,53 @@
     return h;
   }
 
+  // ---------- waxtu julli yi (Touba) ----------
+  function decJulli() { return C('julli').dec || {}; }
+  function jourJulli(d) { return window.DMMW_JULLI && window.adhan ? DMMW_JULLI.heuresJulli(window.adhan, d, decJulli()) : null; }
+  function hm(t) { return t.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Dakar' }); }
+  function dansMin(t) { var m = Math.max(0, Math.round((t - Date.now()) / 60000)); return m < 60 ? m + ' simili' : Math.floor(m / 60) + 'h ' + ('0' + m % 60).slice(-2); }
+  function prochaineJulli() {
+    var a = jourJulli(new Date()); if (!a) return null;
+    var n = a.liste.filter(function (x) { return x.t > Date.now(); })[0];
+    if (n) return n;
+    var b = jourJulli(new Date(Date.now() + 864e5)); return b && b.liste[0];
+  }
+  function dateHijri() { try { return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); } catch (e) { return ''; } }
+  function pageJulli() {
+    var a = jourJulli(new Date());
+    if (!a) return '<p class="muted">Waxtu julli yi mënuñu feeñ.</p>';
+    var pj = prochaineJulli(), dj = localStorage.getItem('dmmw.julli') !== '0';
+    var h = '<div class="julli-hero a"><div class="jh-fond"></div><div class="jh-txt"><span class="jh-ar">السَّلَامُ عَلَيْكُمْ</span><b>Jàmm ak salaam, mbokk taalibe bi</b>' +
+      '<small>' + esc(dateWo(new Date().toISOString().slice(0, 10))) + (dateHijri() ? ' · ' + dateHijri() : '') + '</small>' +
+      (pj ? '<div class="jh-proch"><small>Julli bi ci topp</small><b>' + pj.wo + ' <span>' + pj.ar + '</span></b><i>' + hm(pj.t) + ' · ci ' + dansMin(pj.t) + '</i></div>' : '') + '</div></div>';
+    h += '<section class="card julli-liste a">';
+    a.liste.forEach(function (x) {
+      var passe = x.t <= Date.now(), on = pj && pj.id === x.id && pj.t.getDate() === x.t.getDate();
+      h += '<div class="jl' + (on ? ' on' : '') + (passe ? ' passe' : '') + '"><span class="jl-n"><b>' + x.wo + '</b><small>' + x.ar + '</small></span><span class="jl-h">' + hm(x.t) + '</span></div>';
+      if (x.id === 'fajr') h += '<div class="jl fenk"><span class="jl-n"><small>Jant bi di fenk</small></span><span class="jl-h">' + hm(a.fenk) + '</span></div>';
+    });
+    h += '<p class="muted" style="margin:10px 0 0;font-size:13px">Waxtu yi ci Touba lañu tegu.</p></section>';
+    if (NOTIF.vapid) {
+      h += '<section class="card a"><b>🔔 Notifications julli</b>' + (NOTIF.etat() === 'granted' ?
+        '<p class="muted" style="margin:6px 0 10px">' + (dj ? 'Dinga jot benn message bu julli bu nekk jotee.' : 'Doo jot message bu julli jotee.') + '</p><button class="btn petit ' + (dj ? 'ligne' : 'plein') + '" data-act="jullinotif">' + (dj ? 'Tëj notifications julli' : 'Ubbi notifications julli') + '</button>' :
+        '<p class="muted" style="margin:6px 0 0">Ubbil notifications yi ci page <a href="#/compte">Compte</a> ngir jot benn message bu julli jotee.</p>') + '</section>';
+    }
+    if (S.admin) h += '<div class="row" style="justify-content:center"><button class="btn ligne petit" data-act="jullidec">Soppi waxtu yi</button></div>';
+    return h;
+  }
+  function editerJulli() {
+    var d = decJulli(), a = jourJulli(new Date());
+    ouvrir('<h2>Soppi waxtu julli yi</h2><p class="muted" style="margin-top:-6px">Yokk walla wàññi ay simili ci waxtu bi ñu xayma, ngir mu méngoo ak waxtu yi ñuy julli ci Touba.</p><form id="fJl">' +
+      DMMW_JULLI.JULLI.map(function (j, i) { return '<label for="jd' + j.id + '">' + j.wo + ' (léegi : ' + hm(a.liste[i].t) + ')</label><input id="jd' + j.id + '" type="number" min="-60" max="180" step="1" value="' + (Number(d[j.id]) || 0) + '">'; }).join('') +
+      '<small class="muted">Simili : ex. 60 = benn waxtu ci ginnaaw, -5 = 5 simili ci kanam.</small>' + boutons() + '</form>', function () {
+      document.getElementById('fJl').onsubmit = function (e) {
+        e.preventDefault(); var n = {};
+        DMMW_JULLI.JULLI.forEach(function (j) { var x = Math.round(Number(v('jd' + j.id)) || 0); n[j.id] = Math.max(-60, Math.min(180, x)); });
+        sauver('julli', { dec: n }).then(function () { fermer(); toast('Waxtu yi soppiku nañu'); });
+      };
+    });
+  }
+
   // ---------- compte ----------
   function nomGroupe(id) { var g = GROUPES.filter(function (x) { return x.id === id; })[0]; return g ? g.nom : ''; }
   function pageCompte() {
@@ -724,6 +774,8 @@
     if (a === 'profil') return editerProfil();
     if (a === 'taille') { localStorage.setItem('dmmw.taille', String(Math.max(18, Math.min(44, taille() + +b.getAttribute('data-d'))))); rendreMaintenant(); return; }
     if (a === 'notifs') { activerNotifs(); return; }
+    if (a === 'jullidec') { editerJulli(); return; }
+    if (a === 'jullinotif') { localStorage.setItem('dmmw.julli', localStorage.getItem('dmmw.julli') === '0' ? '1' : '0'); enregistrerJeton().then(function () { toast(localStorage.getItem('dmmw.julli') === '0' ? 'Notifications julli tëj nañu' : 'Notifications julli ubbiku nañu'); }, function () { toast('Jéemaatal'); }); rendre(); return; }
     if (a === 'notifbye') { localStorage.setItem('dmmw.notifbye', '1'); rendre(); return; }
     if (a === 'copieruid') { (navigator.clipboard ? navigator.clipboard.writeText(S.user.uid) : Promise.reject()).then(function () { toast('UID bi copié na'); }, function () { toast('Tëj sa baram ci UID bi ngir copier ko'); }); return; }
     if (!S.admin) return;

@@ -1,20 +1,25 @@
 // DAARA MMW — envoi des notifications (lancé par GitHub Actions toutes les 5 minutes).
-// Lit les nouveaux « xibaar » (affiche guddi àjjuma, xibaar des responsables, Kaamil mat)
+// Lit les nouveaux « xibaar » (affiche guddi àjjuma, xibaar des responsables, répétitions, Kaamil mat)
 // et les envoie à tous les téléphones inscrits. La clé de service vient du secret FIREBASE_SA.
 const admin = require('firebase-admin');
 if (!process.env.FIREBASE_SA) { console.log('Secret FIREBASE_SA absent : rien à faire.'); process.exit(0); }
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
 const db = admin.firestore();
 const SITE = 'https://daarammw.github.io/daarammw/';
-const TYPES = ['affiche', 'info', 'kaamil'];
+const TYPES = ['affiche', 'info', 'kaamil', 'rep', 'en'];
 
 function message(x, aff) {
-  if (x.type === 'affiche') {
-    const tur = aff.titre || 'Guddi àjjuma';
-    return { title: tur, body: 'Mbokk taalibe bi, ' + tur.toLowerCase() + ' am na' + (x.texte ? ' : ' + x.texte : '') + '. Bësal fii ngir gis affiche bi.' };
+  const plus = x.texte ? ' · ' + x.texte : '';
+  switch (x.type) {
+    case 'affiche': {
+      const tur = aff.titre || 'Guddi àjjuma';
+      return { title: '🌙 ' + tur, body: 'Mbokk taalibe bi, ' + tur.toLowerCase() + ' am na' + (x.texte ? ' : ' + x.texte : '') + '. Bësal fii ngir gis affiche bi.' };
+    }
+    case 'rep': return { title: '✅ Répétition pare na', body: x.titre + plus };
+    case 'en': return { title: '🔔 Répétition tambali na', body: x.titre + plus };
+    case 'kaamil': return { title: '📖 Kaamil bi mat na', body: x.titre + plus };
+    default: return { title: '📢 ' + x.titre, body: x.texte || 'DAARA MMW' };
   }
-  if (x.type === 'kaamil') return { title: 'Kaamil', body: x.titre };
-  return { title: x.titre, body: x.texte || 'DAARA MMW' };
 }
 
 (async () => {
@@ -22,7 +27,7 @@ function message(x, aff) {
   const maxT = items.reduce((m, x) => Math.max(m, x.t || 0), 0);
   const ref = db.doc('daara_systeme/notifs'), marque = (await ref.get()).data();
   if (!marque) { await ref.set({ dernier: maxT }); console.log('Premier passage : repère enregistré.'); return; }
-  const nouveaux = items.filter(x => x.t > marque.dernier && TYPES.includes(x.type)).sort((a, b) => a.t - b.t).slice(-3);
+  const nouveaux = items.filter(x => x.t > marque.dernier && TYPES.includes(x.type)).sort((a, b) => a.t - b.t).slice(-5);
   if (maxT > marque.dernier) await ref.set({ dernier: maxT }); // marquer avant d'envoyer : jamais deux fois
   if (!nouveaux.length) { console.log('Rien de nouveau.'); return; }
   const aff = (await db.doc('daara_contenu/affiche').get()).data() || {};
@@ -34,7 +39,7 @@ function message(x, aff) {
       const lot = jetons.slice(i, i + 500);
       const r = await admin.messaging().sendEachForMulticast({
         tokens: lot, notification: n,
-        webpush: { notification: { icon: SITE + 'img/icon-192.png', badge: SITE + 'img/icon-192.png', tag: 'dmmw-' + x.type }, fcmOptions: { link: SITE } }
+        webpush: { notification: { icon: SITE + 'img/icon-192.png', badge: SITE + 'img/icon-192.png', tag: 'dmmw-' + x.id }, fcmOptions: { link: SITE } }
       });
       const morts = [];
       r.responses.forEach((rep, j) => { const c = rep.error && rep.error.code; if (c === 'messaging/registration-token-not-registered' || c === 'messaging/invalid-registration-token' || c === 'messaging/invalid-argument') morts.push(lot[j]); });

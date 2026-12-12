@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#062447"/><stop offset=".55" stop-color="#0F6C96"/><stop offset="1" stop-color="#E7B96A"/></linearGradient>
+    <linearGradient id="dome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2FB36A"/><stop offset="1" stop-color="#136B3C"/></linearGradient>
+  </defs>
+  <rect width="400" height="260" fill="url(#ciel)"/>
+  <g fill="#fff" opacity=".7"><circle cx="40" cy="30" r="1.2"/><circle cx="90" cy="60" r="1"/><circle cx="330" cy="25" r="1.4"/><circle cx="370" cy="70" r="1"/><circle cx="250" cy="40" r="1"/><circle cx="150" cy="22" r="1"/></g>
+  <path d="M322 42a16 16 0 1 0 12 26a13 13 0 1 1-12-26z" fill="#F5E6B8" opacity=".9"/>
+  <g fill="#0B2342">
+    <!-- minaret central (Lamp Fall) -->
+    <rect x="193" y="40" width="14" height="190"/>
+    <rect x="189" y="78" width="22" height="6"/><rect x="189" y="120" width="22" height="6"/><rect x="189" y="160" width="22" height="6"/>
+    <path d="M193 40 L200 18 L207 40 Z"/><rect x="199" y="8" width="2" height="12"/>
+    <!-- minarets latéraux -->
+    <rect x="96" y="98" width="10" height="132"/><rect x="93" y="122" width="16" height="5"/><path d="M96 98 L101 82 L106 98 Z"/>
+    <rect x="294" y="98" width="10" height="132"/><rect x="291" y="122" width="16" height="5"/><path d="M294 98 L299 82 L304 98 Z"/>
+    <rect x="40" y="130" width="8" height="100"/><path d="M40 130 L44 118 L48 130 Z"/>
+    <rect x="352" y="130" width="8" height="100"/><path d="M352 130 L356 118 L360 130 Z"/>
+    <!-- corps -->
+    <rect x="30" y="185" width="340" height="75"/>
+    <g fill="#123259"><path d="M52 185 v-14 a8 8 0 0 1 16 0 v14z"/><path d="M76 185 v-14 a8 8 0 0 1 16 0 v14z"/><path d="M308 185 v-14 a8 8 0 0 1 16 0 v14z"/><path d="M332 185 v-14 a8 8 0 0 1 16 0 v14z"/></g>
+  </g>
+  <!-- coupoles vertes -->
+  <path d="M150 186 a50 46 0 0 1 100 0z" fill="url(#dome)"/><rect x="199" y="128" width="2" height="14" fill="#E7B96A"/>
+  <path d="M110 186 a26 24 0 0 1 52 0z" fill="url(#dome)"/><path d="M238 186 a26 24 0 0 1 52 0z" fill="url(#dome)"/>
+  <g fill="#E7B96A" opacity=".85">
+    <path d="M60 205 v-10 a6 6 0 0 1 12 0 v10z"/><path d="M100 205 v-10 a6 6 0 0 1 12 0 v10z"/><path d="M140 205 v-10 a6 6 0 0 1 12 0 v10z"/>
+    <path d="M190 215 v-16 a10 10 0 0 1 20 0 v16z"/>
+    <path d="M248 205 v-10 a6 6 0 0 1 12 0 v10z"/><path d="M288 205 v-10 a6 6 0 0 1 12 0 v10z"/><path d="M328 205 v-10 a6 6 0 0 1 12 0 v10z"/>
+  </g>
+</svg>

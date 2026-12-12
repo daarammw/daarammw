@@ -358,3 +358,33 @@ body { background-color: var(--fond); background-image: url("data:image/svg+xml,
 .notif-ban b { display: block; color: var(--vert); }
 .notif-ban small { display: block; color: var(--doux); margin: 2px 0 8px; }
 .notif-ban .suppr { position: absolute; top: 6px; right: 6px; border: 0; background: none; font-size: 20px; color: var(--doux); cursor: pointer; }
+
+/* Waxtu julli yi */
+.julli-une { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; background: linear-gradient(120deg, #062447, #0F6C96); border-radius: 16px; padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(0,56,115,.2); }
+.julli-une .ji { font-size: 26px; }
+.julli-une small { display: block; opacity: .8; font-size: 12px; }
+.julli-une b { font-size: 17px; }
+.julli-une .jr { margin-left: auto; background: rgba(255,255,255,.16); border-radius: 20px; padding: 3px 10px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.julli-hero { position: relative; border-radius: 22px; overflow: hidden; min-height: 360px; margin-bottom: 14px; box-shadow: 0 10px 26px rgba(0,56,115,.25); display: flex; align-items: flex-start; }
+.jh-fond { position: absolute; inset: 0; background: url(img/touba-art.svg) center bottom/cover no-repeat; }
+.jh-fond::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3,22,45,.6) 0%, rgba(3,22,45,.15) 45%, rgba(3,22,45,0) 70%); }
+.jh-txt { position: relative; color: #fff; padding: 18px; display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.jh-ar { font-family: "warsh10", "Amiri", serif; font-size: 30px; direction: rtl; text-align: center; color: #F5E6B8; }
+.jh-txt > b { font-size: 18px; text-align: center; }
+.jh-txt > small { text-align: center; opacity: .85; font-size: 13px; }
+.jh-proch { margin: 12px auto 0; background: rgba(255,255,255,.14); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 16px; padding: 10px 18px; text-align: center; }
+.jh-proch small { display: block; opacity: .85; font-size: 12px; }
+.jh-proch b { font-size: 24px; display: block; }
+.jh-proch b span { font-family: "warsh10", "Amiri", serif; font-size: 20px; color: #F5E6B8; }
+.jh-proch i { font-style: normal; font-weight: 700; }
+.julli-liste .jl { display: flex; justify-content: space-between; align-items: center; padding: 10px 6px; border-bottom: 1px solid var(--ligne); }
+.julli-liste .jl:last-of-type { border-bottom: 0; }
+.jl-n b { display: block; font-size: 17px; color: var(--vert); }
+.jl-n small { color: var(--doux); font-family: "warsh10", "Amiri", serif; font-size: 15px; }
+.jl-h { font-size: 20px; font-weight: 800; color: var(--vert); font-variant-numeric: tabular-nums; }
+.julli-liste .jl.passe { opacity: .5; }
+.julli-liste .jl.on { background: #E6F6EC; border-radius: 12px; border-bottom-color: transparent; box-shadow: inset 4px 0 0 var(--etoile); }
+.julli-liste .jl.on .jl-h, .julli-liste .jl.on b { color: #0B5E33; }
+.julli-liste .jl.fenk { padding: 4px 6px; }
+.julli-liste .jl.fenk small { font-family: inherit; font-size: 12px; }
+.julli-liste .jl.fenk .jl-h { font-size: 13px; font-weight: 600; color: var(--doux); }

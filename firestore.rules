@@ -31,7 +31,7 @@ service cloud.firestore {
 
     match /daara_contenu/{doc} {
       allow read: if connecte();
-      allow write: if dAdmin() && doc in ['affiche', 'k1', 'k2', 'k3', 'kaamil', 'xibaar'];
+      allow write: if dAdmin() && doc in ['affiche', 'k1', 'k2', 'k3', 'kaamil', 'xibaar', 'julli'];
     }
 
     match /daara_paiements/{doc} {
@@ -42,8 +42,9 @@ service cloud.firestore {
     // Jetons de notification : chacun enregistre le sien ; personne ne peut les lire depuis l'application
     // (seul le script d'envoi, avec la clé de service, les lit).
     match /daara_jetons/{tok} {
-      allow create, update: if connecte() && request.resource.data.keys().hasOnly(['uid', 't'])
-        && request.resource.data.uid == request.auth.uid && request.resource.data.t is int;
+      allow create, update: if connecte() && request.resource.data.keys().hasOnly(['uid', 't', 'julli'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.t is int
+        && (!('julli' in request.resource.data) || request.resource.data.julli is bool);
       allow delete: if connecte() && resource.data.uid == request.auth.uid;
     }
   }
