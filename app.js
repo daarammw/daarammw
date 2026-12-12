@@ -623,33 +623,31 @@
   var modal = document.getElementById('modal');
 
   // ---------- écran d'accueil (intro) ----------
-  // La xasida joue pendant l'animation (logo qui monte, Bismillah…). Les téléphones bloquent souvent un son
-  // lancé sans toucher : dans ce cas l'animation attend, et démarre avec le son au premier toucher de l'écran.
+  // L'animation démarre toute seule. La xasida joue pendant l'animation, et le bouton « Bismillah · Dugg »
+  // n'apparaît qu'à la fin de la xasida. Si le téléphone bloque le son tant qu'on n'a pas touché l'écran,
+  // l'animation continue quand même et un petit bouton « 🔊 » permet d'écouter la xasida.
   (function () {
-    var el = document.getElementById('intro'), bt = document.getElementById('introBtn');
+    var el = document.getElementById('intro'), bt = document.getElementById('introBtn'), son = document.getElementById('introSon');
     if (!el || el.hidden || !bt) return;
-    var src = localStorage.getItem('dmmw.introAudio') || window.DMMW_INTRO_AUDIO, au = null;
-    function demarrer() { el.classList.remove('attente'); }
-    if (src) {
-      try { au = new Audio(src); au.preload = 'auto'; } catch (e) { au = null; }
+    var src = localStorage.getItem('dmmw.introAudio') || window.DMMW_INTRO_AUDIO, au = null, fini = null;
+    if (src) { try { au = new Audio(src); au.preload = 'auto'; } catch (e) { au = null; } }
+    function montrerBouton() { if (fini) clearTimeout(fini); el.classList.remove('retenu'); el.classList.add('pret'); }
+    function jouer() {
+      el.classList.add('retenu'); el.classList.remove('pret', 'muet');
+      au.currentTime = 0; au.volume = 1;
+      au.onended = montrerBouton;
+      fini = setTimeout(montrerBouton, 20000); // au cas où « ended » ne vient pas
+      return au.play();
     }
     if (au) {
-      el.classList.add('attente');
-      var p = au.play();
-      if (p && p.then) p.then(demarrer, function () {
-        el.classList.add('toucher');
-        var go = function () {
-          el.removeEventListener('pointerdown', go); el.removeEventListener('touchstart', go);
-          el.classList.remove('toucher'); au.play().catch(function () {}); demarrer();
-        };
-        el.addEventListener('pointerdown', go); el.addEventListener('touchstart', go, { passive: true });
-      }); else demarrer();
+      var p = jouer();
+      // son bloqué : le bouton garde son apparition normale, à la fin de l'animation
+      if (p && p.catch) p.catch(function () { if (fini) clearTimeout(fini); el.classList.remove('retenu'); el.classList.add('muet'); });
+      if (son) son.onclick = function (e) { e.stopPropagation(); jouer().catch(function () { montrerBouton(); }); };
     }
     bt.onclick = function () {
       sessionStorage.setItem('dmmw.intro', '1');
-      if (au && !au.paused) {
-        var f = setInterval(function () { au.volume = Math.max(0, au.volume - .08); if (au.volume <= 0.01) { clearInterval(f); au.pause(); } }, 200);
-      }
+      if (au && !au.paused) au.pause();
       el.classList.add('sort'); setTimeout(function () { el.hidden = true; }, 700);
     };
   })();
