@@ -422,3 +422,17 @@ body { overflow-x: hidden; }
 .affiche.plein .rebours { z-index: 2; bottom: 40px; max-width: 420px; margin: 0 auto; }
 .affiche.plein .defile { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 2; color: #fff; font-size: 26px; line-height: 1; opacity: .85; animation: defile 1.6s ease-in-out infinite; pointer-events: none; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
 @keyframes defile { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
+
+/* Écran d'ouverture */
+.intro { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 35%, #0F6C96 0%, #003873 55%, #001F42 100%); color: #fff; text-align: center; transition: opacity .6s ease, transform .6s ease; }
+.intro[hidden] { display: none; }
+.intro.sort { opacity: 0; transform: scale(1.06); }
+.intro-c { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px; animation: introIn 1s ease both; }
+.intro-c img { width: 150px; height: 150px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 6px rgba(255,255,255,.15), 0 0 40px rgba(90,167,214,.7); animation: halo 2.4s ease-in-out infinite; }
+.intro-ar { font-family: "warsh10", "Amiri", serif; font-size: 26px; color: #F5E6B8; direction: rtl; margin-top: 8px; }
+.intro-c b { font-size: 30px; letter-spacing: 3px; }
+.intro-c small { opacity: .85; }
+#introBtn { margin-top: 22px; border: 0; background: linear-gradient(180deg, #E9B949, #C8922A); color: #fff; font-weight: 800; font-size: 18px; padding: 14px 34px; border-radius: 40px; box-shadow: 0 8px 20px rgba(0,0,0,.3); cursor: pointer; }
+#introBtn:active { transform: scale(.97); }
+@keyframes introIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes halo { 0%, 100% { box-shadow: 0 0 0 6px rgba(255,255,255,.15), 0 0 30px rgba(90,167,214,.5); } 50% { box-shadow: 0 0 0 10px rgba(255,255,255,.2), 0 0 55px rgba(90,167,214,.9); } }

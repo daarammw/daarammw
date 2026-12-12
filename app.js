@@ -620,6 +620,25 @@
   // ---------- fenêtres ----------
   var modal = document.getElementById('modal');
 
+  // ---------- écran d'accueil (intro) ----------
+  // Montré une fois à chaque ouverture de l'application. Le son (xasida) ne peut jouer qu'après un toucher :
+  // il démarre quand on appuie sur « Dugg ». Fichier : window.DMMW_INTRO_AUDIO (vide = pas de son).
+  (function () {
+    var el = document.getElementById('intro'), bt = document.getElementById('introBtn');
+    if (!el || el.hidden || !bt) return;
+    bt.onclick = function () {
+      sessionStorage.setItem('dmmw.intro', '1');
+      if (window.DMMW_INTRO_AUDIO) {
+        try {
+          var au = new Audio(window.DMMW_INTRO_AUDIO); au.volume = 1;
+          au.play().catch(function () {});
+          setTimeout(function () { var f = setInterval(function () { au.volume = Math.max(0, au.volume - .1); if (au.volume <= 0) { clearInterval(f); au.pause(); } }, 150); }, 30000);
+        } catch (e) {}
+      }
+      el.classList.add('sort'); setTimeout(function () { el.hidden = true; }, 700);
+    };
+  })();
+
   // ---------- mise à jour automatique ----------
   // L'application installée sur l'écran d'accueil garde l'ancienne page en mémoire : on compare
   // la version chargée (?v= du script) à version.json, lu sans cache, et on recharge si elle a changé.
