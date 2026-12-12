@@ -455,3 +455,11 @@ body { overflow-x: hidden; }
 .infos.libre dd + dt + dd::before { content: '· '; color: var(--doux); }
 .infos.libre p { margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--texte); }
 .infos.libre p b { color: var(--vert); }
+.kurel-carre.aff { background-size: cover; background-position: center; padding: 0; }
+.kurel-carre.aff::before { display: none; }
+.kurel-carre.aff .kc-pc { position: absolute; top: 8px; right: 8px; background: linear-gradient(180deg, #E9B949, #C8922A); color: #fff; font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,.25); z-index: 1; }
+.kurel-carre.aff .pts { position: absolute; right: 5px; bottom: 5px; margin: 0; gap: 5px; background: rgba(9,52,120,.88); padding: 2px 6px; border-radius: 999px; font-size: 10px; color: #fff; }
+.kurel-carre.aff .pts i { width: 6px; height: 6px; }
+.kurel-carre.aff .live-pt { top: 34px; }
+.kurel-carre.aff .sa { z-index: 1; background: rgba(0,40,90,.75); }
+.couv-aff { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 18px; margin: 4px 0 12px; box-shadow: 0 10px 24px rgba(0,56,115,.25); }

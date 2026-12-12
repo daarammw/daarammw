@@ -3,7 +3,7 @@
   'use strict';
   var DOM = '@daaramm.app';
   var MENS = window.DMMW_MENSUALITE || 2000;
-  var KURELS = [{ id: 'k1', nom: 'Kurel 1' }, { id: 'k2', nom: 'Kurel 2', couv: 'img/kurel/k2.jpg' }, { id: 'k3', nom: 'Kurel 3' }];
+  var KURELS = [{ id: 'k1', nom: 'Kurel 1' }, { id: 'k2', nom: 'Kurel 2', affiche: 'img/kurel/k2-affiche.jpg', carre: 'img/kurel/k2-carre.jpg' }, { id: 'k3', nom: 'Kurel 3' }];
   var GROUPES = KURELS.concat([{ id: 'soxna', nom: 'Soxna yi' }]);
   var MOIS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
   var MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -336,6 +336,9 @@
       var p = prog(x.id), c = compter(p.xasidas), pc = pcKurel(x.id);
       var nb = S.membres.filter(function (m) { return m.kurel === x.id; }).length;
       var moi = S.membre.kurel === x.id;
+      if (x.carre) return '<a class="kurel-carre aff ' + x.id + ' a" href="#/programme/' + x.id + '" style="background-image:url(' + x.carre + ')" aria-label="' + x.nom + '">' + (moi ? '<span class="sa">Sa kurel</span>' : '') +
+        (c.en ? '<span class="live-pt" title="Ñu ngi répété léegi"></span>' : '') + '<span class="kc-pc">' + pc + '%</span>' +
+        '<span class="pts"><span><i style="background:#4cd68a"></i>' + c.ok + '</span><span><i style="background:#ffb547"></i>' + c.en + '</span><span><i style="background:#ff7a70"></i>' + c.ko + '</span></span></a>';
       if (x.couv) return '<a class="kurel-carre photo ' + x.id + ' a" href="#/programme/' + x.id + '" style="background-image:url(' + x.couv + ')">' + (moi ? '<span class="sa">Sa kurel</span>' : '') +
         (c.en ? '<span class="live-pt" title="Ñu ngi répété léegi"></span>' : '') + '<span class="kc-pc">' + pc + '%</span><span class="kc-bas"><h2>' + x.nom + '</h2><small>' + p.xasidas.length + ' xasida · ' + nb + ' membre' + (nb > 1 ? 's' : '') + '</small>' +
         '<span class="pts"><span><i style="background:#4cd68a"></i>' + c.ok + '</span><span><i style="background:#ffb547"></i>' + c.en + '</span><span><i style="background:#ff7a70"></i>' + c.ko + '</span></span></span></a>';
@@ -355,7 +358,8 @@
   }
   function pageProgramme(k) {
     var p = prog(k), c = compter(p.xasidas), KK = KURELS[+k[1] - 1], nomK = KK.nom;
-    var h = '<a class="retour" href="#/kurel">' + I.retour + ' Kurel yi</a>' + (KK.couv ?
+    var h = '<a class="retour" href="#/kurel">' + I.retour + ' Kurel yi</a>' + (KK.affiche ?
+      '<img class="couv-aff a" src="' + KK.affiche + '" alt="' + nomK + ' · ' + esc(p.titre) + '"><p class="muted" style="margin:-4px 0 12px;text-align:center">' + esc(p.titre) + ' · ' + p.xasidas.length + ' xasida</p>' : KK.couv ?
       '<div class="couv-k a" style="background-image:url(' + KK.couv + ')"><img class="ck-logo" src="img/logo.png" alt=""><div class="ck-bas"><b>' + nomK.toUpperCase() + '</b><span class="ck-or">' + esc(p.titre) + '</span><small>Daara Miftahoul Mounah Wassoul · ' + p.xasidas.length + ' xasida</small></div></div>' :
       '<h1>' + esc(p.titre) + '</h1><p class="muted" style="margin-top:-8px">' + nomK + ' · ' + p.xasidas.length + ' xasida</p>');
     if (S.admin) h += '<div class="row" style="margin-bottom:12px"><button class="btn petit" data-act="xadd" data-k="' + k + '">+ Yokk xasida</button><button class="btn ligne petit" data-act="ptitre" data-k="' + k + '">Soppi tur programme bi</button></div>';
