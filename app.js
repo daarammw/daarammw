@@ -623,20 +623,32 @@
   var modal = document.getElementById('modal');
 
   // ---------- écran d'accueil (intro) ----------
-  // Montré une fois à chaque ouverture de l'application. Le son (xasida) ne peut jouer qu'après un toucher :
-  // il démarre quand on appuie sur « Dugg ». Fichier : window.DMMW_INTRO_AUDIO (vide = pas de son).
+  // La xasida joue pendant l'animation (logo qui monte, Bismillah…). Les téléphones bloquent souvent un son
+  // lancé sans toucher : dans ce cas l'animation attend, et démarre avec le son au premier toucher de l'écran.
   (function () {
     var el = document.getElementById('intro'), bt = document.getElementById('introBtn');
     if (!el || el.hidden || !bt) return;
+    var src = localStorage.getItem('dmmw.introAudio') || window.DMMW_INTRO_AUDIO, au = null;
+    function demarrer() { el.classList.remove('attente'); }
+    if (src) {
+      try { au = new Audio(src); au.preload = 'auto'; } catch (e) { au = null; }
+    }
+    if (au) {
+      el.classList.add('attente');
+      var p = au.play();
+      if (p && p.then) p.then(demarrer, function () {
+        el.classList.add('toucher');
+        var go = function () {
+          el.removeEventListener('pointerdown', go); el.removeEventListener('touchstart', go);
+          el.classList.remove('toucher'); au.play().catch(function () {}); demarrer();
+        };
+        el.addEventListener('pointerdown', go); el.addEventListener('touchstart', go, { passive: true });
+      }); else demarrer();
+    }
     bt.onclick = function () {
       sessionStorage.setItem('dmmw.intro', '1');
-      var src = (S.contenu.intro && S.contenu.intro.audio) || localStorage.getItem('dmmw.introAudio') || window.DMMW_INTRO_AUDIO;
-      if (src) {
-        try {
-          var au = new Audio(src); au.volume = 1;
-          au.play().catch(function () {});
-          setTimeout(function () { var f = setInterval(function () { au.volume = Math.max(0, au.volume - .1); if (au.volume <= 0) { clearInterval(f); au.pause(); } }, 150); }, 30000);
-        } catch (e) {}
+      if (au && !au.paused) {
+        var f = setInterval(function () { au.volume = Math.max(0, au.volume - .08); if (au.volume <= 0.01) { clearInterval(f); au.pause(); } }, 200);
       }
       el.classList.add('sort'); setTimeout(function () { el.hidden = true; }, 700);
     };
