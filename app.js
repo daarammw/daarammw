@@ -623,28 +623,15 @@
   var modal = document.getElementById('modal');
 
   // ---------- écran d'accueil (intro) ----------
-  // L'animation et la xasida démarrent toutes seules ; le bouton « Bismillah · Dugg » n'apparaît qu'à la fin de la xasida.
+  // L'animation démarre toute seule, puis le bouton « Bismillah · Dugg » apparaît. En appuyant dessus,
+  // la xasida commence (un son ne peut démarrer qu'après un toucher sur iPhone/iPad) et on entre.
   (function () {
     var el = document.getElementById('intro'), bt = document.getElementById('introBtn');
     if (!el || el.hidden || !bt) return;
-    var src = localStorage.getItem('dmmw.introAudio') || window.DMMW_INTRO_AUDIO, au = null, fini = null;
-    if (src) { try { au = new Audio(src); au.preload = 'auto'; } catch (e) { au = null; } }
-    function montrerBouton() { if (fini) clearTimeout(fini); el.classList.remove('retenu'); el.classList.add('pret'); }
-    function jouer() {
-      el.classList.add('retenu'); el.classList.remove('pret', 'muet');
-      au.currentTime = 0; au.volume = 1;
-      au.onended = montrerBouton;
-      fini = setTimeout(montrerBouton, 20000); // au cas où « ended » ne vient pas
-      return au.play();
-    }
-    if (au) {
-      var p = jouer();
-      // son bloqué par le téléphone (iPhone/iPad sans toucher) : le bouton vient quand même après la durée de la xasida
-      if (p && p.catch) p.catch(function () { if (fini) clearTimeout(fini); fini = setTimeout(montrerBouton, ((isFinite(au.duration) && au.duration) || 9) * 1000); });
-    }
     bt.onclick = function () {
       sessionStorage.setItem('dmmw.intro', '1');
-      if (au && !au.paused) au.pause();
+      var src = (S.contenu.intro && S.contenu.intro.audio) || localStorage.getItem('dmmw.introAudio') || window.DMMW_INTRO_AUDIO;
+      if (src) { try { var au = new Audio(src); au.play().catch(function () {}); } catch (e) {} }
       el.classList.add('sort'); setTimeout(function () { el.hidden = true; }, 700);
     };
   })();
