@@ -412,3 +412,13 @@ body { background-color: var(--fond); background-image: url("data:image/svg+xml,
 .pts-bas span { display: flex; align-items: center; gap: 7px; }
 .pts-bas i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
 .pts-bas i.ok { background: var(--ok); } .pts-bas i.en { background: var(--encours); } .pts-bas i.ko { background: var(--ko); }
+
+/* Affiche guddi àjjuma en plein écran sur l'accueil */
+body { overflow-x: hidden; }
+.affiche.plein { width: 100vw; max-width: none; margin: -16px calc(50% - 50vw) 16px; aspect-ratio: auto; height: calc(100vh - var(--hd, 66px) - var(--nv, 76px)); height: calc(100dvh - var(--hd, 66px) - var(--nv, 76px)); min-height: 420px; border-radius: 0; border: 0; box-shadow: none; background: #001F42; }
+.affiche.plein .flou { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(26px) brightness(.6); transform: scale(1.1); }
+.affiche.plein > img { position: relative; width: 100%; height: 100%; object-fit: contain; }
+.affiche.plein .badge { z-index: 2; }
+.affiche.plein .rebours { z-index: 2; bottom: 40px; max-width: 420px; margin: 0 auto; }
+.affiche.plein .defile { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 2; color: #fff; font-size: 26px; line-height: 1; opacity: .85; animation: defile 1.6s ease-in-out infinite; pointer-events: none; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+@keyframes defile { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }

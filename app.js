@@ -150,6 +150,8 @@
 
   // ---------- rendu ----------
   var view = document.getElementById('view'), nav = document.getElementById('nav'), who = document.getElementById('who');
+  function mesurer() { var t = document.querySelector('.top'); document.documentElement.style.setProperty('--hd', (t ? t.offsetHeight : 66) + 'px'); document.documentElement.style.setProperty('--nv', (nav && !nav.hidden ? nav.offsetHeight : 0) + 'px'); }
+  window.addEventListener('resize', mesurer); setTimeout(mesurer, 0); setTimeout(mesurer, 1500);
   var rendreEnAttente = false, derniereRoute = null, finAnim = null;
   setInterval(function () { if ((route() === '/' || route() === '/julli') && modal.hidden && S.membre) rendreMaintenant(); }, 30000); // compte à rebours
   function rendre() {
@@ -284,13 +286,13 @@
   }
   function pageAccueil() {
     var a = C('affiche'), ne = NOTIF.etat();
-    var h = (NOTIF.vapid && !localStorage.getItem('dmmw.notifbye') && (ne === 'default' || (ne === 'non' && NOTIF.ios && !NOTIF.standalone)) ?
-      '<div class="notif-ban a"><span>🔔</span><div><b>Bëgg nga xam bu guddi àjjuma amee ?</b><small>' + (ne === 'default' ? 'Ubbi notifications yi, dinga jot benn message ci sa téléphone.' : 'Njëkk def application bi ci sa écran (Partager → « Sur l’écran d’accueil »), te ubbi ko fa.') + '</small>' +
-      (ne === 'default' ? '<button class="btn plein petit" data-act="notifs">Ubbi ko</button>' : '') + '</div><button class="suppr" data-act="notifbye" aria-label="Tëj">×</button></div>' : '') +
-      '<div class="affiche a" id="affiche">' +
+    var h = '<div class="affiche plein a" id="affiche">' + (a.image ? '<div class="flou" style="background-image:url(' + esc(a.image) + ')"></div>' : '') +
       (a.image ? '<img src="' + esc(a.image) + '" alt="Affiche ' + esc(a.titre || 'guddi àjjuma') + '">' :
         '<div class="vide"><img src="img/logo.png" alt=""><b>GUDDI ÀJJUMA</b><span>Affiche bu bees dina feeñ fii.</span></div>') +
-      '<span class="badge">GUDDI ÀJJUMA</span>' + rebours(a) + '</div>';
+      '<span class="badge">GUDDI ÀJJUMA</span>' + rebours(a) + '<span class="defile">⌄</span></div>';
+    h += (NOTIF.vapid && !localStorage.getItem('dmmw.notifbye') && (ne === 'default' || (ne === 'non' && NOTIF.ios && !NOTIF.standalone)) ?
+      '<div class="notif-ban a"><span>🔔</span><div><b>Bëgg nga xam bu guddi àjjuma amee ?</b><small>' + (ne === 'default' ? 'Ubbi notifications yi, dinga jot benn message ci sa téléphone.' : 'Njëkk def application bi ci sa écran (Partager → « Sur l’écran d’accueil »), te ubbi ko fa.') + '</small>' +
+      (ne === 'default' ? '<button class="btn plein petit" data-act="notifs">Ubbi ko</button>' : '') + '</div><button class="suppr" data-act="notifbye" aria-label="Tëj">×</button></div>' : '');
     if (a.titre || a.date || a.heure || a.lieu || a.details) {
       h += '<section class="card infos a"><h2>' + esc(a.titre || 'Guddi Àjjuma') + '</h2><dl>' +
         (a.date ? '<dt>Bés</dt><dd>' + esc(dateWo(a.date)) + '</dd>' : '') +
