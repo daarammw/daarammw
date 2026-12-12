@@ -31,7 +31,24 @@ service cloud.firestore {
 
     match /daara_contenu/{doc} {
       allow read: if connecte();
-      allow write: if dAdmin() && doc in ['affiche', 'k1', 'k2', 'k3', 'kaamil', 'xibaar', 'julli', 'intro'];
+      allow write: if dAdmin() && doc in ['affiche', 'k1', 'k2', 'k3', 'kaamil', 'xibaar', 'julli', 'intro', 'ndaje'];
+      // Membres : prendre / laisser un jukki et cocher les hizb lus (seulement ces deux champs du Kaamil).
+      allow update: if connecte() && doc == 'kaamil' && exists(chemin('daara_membres', request.auth.uid))
+        && changes().hasOnly(['hizb', 'jukki'])
+        && request.resource.data.hizb is string && request.resource.data.hizb.size() == 60
+        && request.resource.data.jukki is list && request.resource.data.jukki.size() <= 30;
+      allow create: if connecte() && doc == 'kaamil' && exists(chemin('daara_membres', request.auth.uid))
+        && request.resource.data.keys().hasOnly(['hizb', 'jukki', 'yoon']) && request.resource.data.yoon == 0
+        && request.resource.data.hizb is string && request.resource.data.hizb.size() == 60
+        && request.resource.data.jukki is list && request.resource.data.jukki.size() <= 30;
+    }
+
+    // « Dinaa ñëw » : chacun écrit seulement sa propre réponse.
+    match /daara_presences/{uid} {
+      allow read: if connecte();
+      allow create, update: if moi(uid) && request.resource.data.keys().hasOnly(['cle', 't'])
+        && texte(request.resource.data.cle, 40) && request.resource.data.t is int;
+      allow delete: if moi(uid);
     }
 
     match /daara_paiements/{doc} {

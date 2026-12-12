@@ -208,10 +208,6 @@ button.lu { cursor: pointer; }
 .kaamil-une .barre { background: rgba(255,255,255,.25); }
 .kaamil-une .barre i { background: #fff; }
 .kaamil-une small { opacity: .9; }
-.mini-kurels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.mini-kurels a { text-decoration: none; background: #fff; border-radius: 14px; padding: 12px 6px; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 14px rgba(0,56,115,.07); }
-.mini-kurels b { display: block; font-size: 14px; color: var(--vert); margin-top: 4px; }
-.mini-kurels small { font-size: 11px; color: var(--doux); }
 
 /* anneau de progression */
 .anneau { display: block; margin: 0 auto; }
@@ -256,15 +252,10 @@ a.sour { text-decoration: none; color: inherit; }
 .jang-barre { position: sticky; top: 62px; z-index: 4; display: flex; align-items: center; gap: 6px; background: var(--fond); padding: 8px 0; }
 .jang-titre { flex: 1; text-align: center; line-height: 1.2; }
 .jang-titre small { display: block; color: var(--doux); font-size: 12px; }
-.mushaf { background: #FBF0C9; background-image: radial-gradient(ellipse at center, #FEF7DE 0%, #F7E7B2 100%); border-radius: 6px; padding: 10px; box-shadow: 0 6px 20px rgba(90,60,0,.18); margin: 0 -6px; }
-.mushaf-in { border: 3px double #9C7A2E; outline: 1px solid #C9A85A; outline-offset: 3px; border-radius: 4px; padding: 16px 14px; }
-.mushaf .load { color: #6b5520; }
-.ayat { font-family: "warsh10", "Amiri", "Traditional Arabic", serif; direction: rtl; text-align: justify; text-align-last: center; color: #111; line-height: 2.25; margin: 0 0 8px; word-spacing: 2px; }
 .aya { }
 .sourate { margin: 14px 0 6px; text-align: center; border: 2px solid #9C7A2E; border-radius: 30px; background: linear-gradient(#F3DC93, #E9C96C); padding: 4px 10px; box-shadow: inset 0 0 0 3px #FBF0C9, inset 0 0 0 4px #9C7A2E; }
 .sourate span { font-family: "warsh10", "Amiri", serif; font-size: 1.05em; color: #3a2a00; direction: rtl; }
 .sourate:first-child { margin-top: 0; }
-.bismi { font-family: "warsh10", "Amiri", serif; text-align: center; direction: rtl; color: #111; margin: 6px 0 4px; line-height: 2; }
 .jang-fin { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 16px 0; }
 
 /* mensualité fermée */
@@ -468,3 +459,27 @@ body { overflow-x: hidden; }
 .affiche.plein.prog { border: 0; }
 .retour.sur { position: absolute; top: 10px; left: 10px; z-index: 3; margin: 0; width: 38px; height: 38px; justify-content: center; padding: 0; border-radius: 50%; background: rgba(0,25,60,.6); color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 14px; }
 .retour.sur svg { stroke: #fff; }
+.xa { width: 100%; height: 36px; margin-top: 8px; }
+.degg { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; color: #fff; background: var(--vert2, #0b5fa8); padding: 5px 12px; border-radius: 999px; text-decoration: none; }
+.nyew { text-align: center; margin: 4px 0 16px; }
+.nyew .btn { min-width: 220px; }
+.nyew p { margin: 8px 0 0; color: var(--doux); font-size: 14px; }
+.nyew details { margin-top: 6px; font-size: 13px; }
+.ndaje { display: flex; gap: 12px; align-items: flex-start; }
+.ndaje .nd-d { flex: none; width: 52px; text-align: center; background: linear-gradient(180deg, #E9B949, #C8922A); color: #fff; border-radius: 12px; padding: 6px 0; line-height: 1.1; }
+.ndaje .nd-d b { display: block; font-size: 20px; }
+.ndaje .nd-d small { font-size: 11px; text-transform: uppercase; }
+.ndaje .corps { flex: 1; min-width: 0; }
+.ndaje .corps small { display: block; color: var(--doux); font-size: 13px; margin-top: 2px; }
+.ndaje .corps p { margin: 6px 0 0; font-size: 14px; }
+.nd-adm { display: flex; gap: 4px; }
+.nd-adm button { border: 0; background: #E6EEF6; border-radius: 8px; width: 30px; height: 30px; cursor: pointer; }
+.jk-jel { border: 1px dashed #003873; background: #fff; color: #003873; font-weight: 700; font-size: 12px; border-radius: 30px; padding: 4px 10px; margin: 2px 0 4px; cursor: pointer; }
+.jk-jel.moi { border-style: solid; background: #E8F6EE; border-color: #1f9d55; color: #1f7a45; }
+.sama-mens h2 { margin: 0 0 10px; font-size: 17px; }
+.sm-mois { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
+.sm-mois span { text-align: center; font-size: 12px; font-weight: 700; padding: 6px 0; border-radius: 8px; background: #EEF2F6; color: #8a97a8; }
+.sm-mois span.oui { background: #1f9d55; color: #fff; }
+.sm-mois span.non { background: #FDE3E1; color: #c0392b; }
+.sm-des { color: #c0392b; font-weight: 700; }
+.sm-ok { color: #1f7a45; font-weight: 700; }
