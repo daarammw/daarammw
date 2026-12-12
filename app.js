@@ -623,11 +623,9 @@
   var modal = document.getElementById('modal');
 
   // ---------- écran d'accueil (intro) ----------
-  // L'animation démarre toute seule. La xasida joue pendant l'animation, et le bouton « Bismillah · Dugg »
-  // n'apparaît qu'à la fin de la xasida. Si le téléphone bloque le son tant qu'on n'a pas touché l'écran,
-  // l'animation continue quand même et un petit bouton « 🔊 » permet d'écouter la xasida.
+  // L'animation et la xasida démarrent toutes seules ; le bouton « Bismillah · Dugg » n'apparaît qu'à la fin de la xasida.
   (function () {
-    var el = document.getElementById('intro'), bt = document.getElementById('introBtn'), son = document.getElementById('introSon');
+    var el = document.getElementById('intro'), bt = document.getElementById('introBtn');
     if (!el || el.hidden || !bt) return;
     var src = localStorage.getItem('dmmw.introAudio') || window.DMMW_INTRO_AUDIO, au = null, fini = null;
     if (src) { try { au = new Audio(src); au.preload = 'auto'; } catch (e) { au = null; } }
@@ -641,9 +639,8 @@
     }
     if (au) {
       var p = jouer();
-      // son bloqué : le bouton garde son apparition normale, à la fin de l'animation
-      if (p && p.catch) p.catch(function () { if (fini) clearTimeout(fini); el.classList.remove('retenu'); el.classList.add('muet'); });
-      if (son) son.onclick = function (e) { e.stopPropagation(); jouer().catch(function () { montrerBouton(); }); };
+      // son bloqué par le téléphone (iPhone/iPad sans toucher) : le bouton vient quand même après la durée de la xasida
+      if (p && p.catch) p.catch(function () { if (fini) clearTimeout(fini); fini = setTimeout(montrerBouton, ((isFinite(au.duration) && au.duration) || 9) * 1000); });
     }
     bt.onclick = function () {
       sessionStorage.setItem('dmmw.intro', '1');
