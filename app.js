@@ -138,6 +138,7 @@
     else if (r === '/kurel') html = pageKurels();
     else if (r === '/mensualite') html = pageMens();
     else if (r === '/kaamil') html = pageKaamil();
+    else if (r === '/suuraat') html = pageSuuraat();
     else if (/^\/jukki\/\d+$/.test(r) && +r.slice(7) >= 1 && +r.slice(7) <= 30) html = pageJukki(+r.slice(7));
     else if (/^\/jang\/\d+$/.test(r) && +r.slice(6) >= 1 && +r.slice(6) <= 60) html = pageJang(+r.slice(6));
     else if (r === '/compte') html = pageCompte();
@@ -150,7 +151,7 @@
     var q = (location.hash.split('?')[1] || '').match(/s=(\d+)/);
     if (q && aDefiler !== location.hash) { var el = document.getElementById('s-' + q[1]); if (el) { aDefiler = location.hash; el.scrollIntoView(); window.scrollBy(0, -120); } }
     Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) {
-      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : t === '/kaamil' ? (r === t || r.indexOf('/jang') === 0 || r.indexOf('/jukki') === 0) : r === t);
+      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : t === '/kaamil' ? (r === t || r.indexOf('/jang') === 0 || r.indexOf('/jukki') === 0 || r === '/suuraat') : r === t);
     });
   }
   window.addEventListener('hashchange', function () { aDefiler = null; window.scrollTo(0, 0); rendre(); });
@@ -386,6 +387,7 @@
       '<div class="barre"><i style="width:' + pc + '%"></i></div><p class="muted" style="margin:0 0 12px">Kaamil yi ñu jàng ba mat : <b>' + k.yoon + '</b></p>' +
       '<a class="btn plein" href="#/jukki/' + der + '">' + I.livre + (der > 1 ? ' Kontinye : Jukki ' + der : ' Jàng Kaamil bi') + '</a>' +
       (S.admin ? '<div class="row" style="margin-top:10px"><button class="btn ligne petit" data-act="kfin">Kaamil bi mat na</button></div>' : '') + '</section>';
+    h += kaawSuuraat();
     h += '<h2>Jukki yi (30) · ñaari hizb ci bu nekk</h2><div class="grille-j">';
     for (var i = 0; i < 30; i++) {
       var x = k.jukki[i] || {}, h1 = 2 * i + 1, h2 = h1 + 1, fini = k.hizb[h1 - 1] === '1' && k.hizb[h2 - 1] === '1';
@@ -395,13 +397,46 @@
         '<div class="hizbs">' + [h1, h2].map(function (n) { var lu = k.hizb[n - 1] === '1'; return '<span class="' + (lu ? 'lu' : '') + '">' + (lu ? '✓ ' : '') + 'Hizb ' + n + '</span>'; }).join('') + '</div>' +
         '<a class="btn petit plein" style="margin-top:8px" href="#/jukki/' + (i + 1) + '">Jàng</a></div>';
     }
-    h += '</div><h2>Suuraat yi (114)</h2><section class="card">';
+    return h + '</div>';
+  }
+  // Bouton « couverture » qui ouvre la liste des 114 sourates.
+  function kaawSuuraat() {
+    return '<a class="kaaw a" href="#/suuraat" aria-label="Suuraat yi (114)"><span class="kaaw-cadre"><span class="kaaw-haut">القُرْآنُ الكَرِيمُ</span>' +
+      '<span class="kaaw-ovale"><span class="kaaw-ar">سُوَرُ القُرْآنِ</span><b>Suuraat yi</b><small>114 suuraat · bësal fii</small></span>' +
+      '<span class="kaaw-bas">رِوَايَةُ وَرْشٍ</span></span></a>';
+  }
+  function plat(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[‘’'`ʿʾ\-\s]/g, '').replace(/^(al|an|ar|as|at|ad|adh|ash|az)(?=[a-z])/, ''); }
+  function squelette(t) { return plat(t).replace(/[aeiouy]/g, '').replace(/(.)\1+/g, '$1'); }
+  function arPlat(t) { return String(t || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ''); }
+  function pageSuuraat() {
+    var h = '<a class="retour" href="#/kaamil">' + I.retour + ' Kaamil</a><h1 class="a">Suuraat yi (114)</h1>' +
+      '<div class="recherche a"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="qSour" type="search" placeholder="Seet suuraat : Yaasin, Kahf, 36, الملك…" autocomplete="off" aria-label="Seet benn suuraat"></div>' +
+      '<p class="muted" id="qVide" hidden>Gisuma benn suuraat bu mel noonu.</p><section class="card a" id="lSour">';
     SOUR.forEach(function (x, j) {
-      var jk = Math.ceil(SHZ[j] / 2);
-      h += '<a class="sour" href="#/jukki/' + jk + '"><span class="n">' + (j + 1) + '</span><span class="nm"><b>' + esc(x[0]) + '</b><small class="muted">' + (NAYA[j] || '') + ' aaya · Jukki ' + jk + '</small></span><span class="ar">' + esc(SAR[j] || x[1]) + '</span></a>';
+      var jk = Math.ceil(SHZ[j] / 2), ar = SAR[j] || x[1];
+      h += '<a class="sour" href="#/jukki/' + jk + '" data-n="' + (j + 1) + '" data-l="' + esc(plat(x[0])) + '" data-s="' + esc(squelette(x[0])) + '" data-a="' + esc(arPlat(ar)) + '"><span class="n">' + (j + 1) + '</span><span class="nm"><b>' + esc(x[0]) + '</b><small class="muted">' + (NAYA[j] || '') + ' aaya · Jukki ' + jk + '</small></span><span class="ar">' + esc(ar) + '</span></a>';
     });
     return h + '</section>';
   }
+  view.addEventListener('input', function (e) {
+    if (e.target.id !== 'qSour') return;
+    var q = e.target.value.trim(), ql = plat(q), qs = squelette(q), qa = arPlat(q), num = /^\d+$/.test(q) ? q : null, n = 0;
+    var liste = document.getElementById('lSour'), rangs = [];
+    Array.prototype.forEach.call(liste.querySelectorAll('.sour'), function (a) {
+      var l = a.getAttribute('data-l'), sq = a.getAttribute('data-s'), ar = a.getAttribute('data-a'), r = 9;
+      if (!q) r = 0;
+      else if (num) r = a.getAttribute('data-n') === num ? 0 : 9;
+      else if (ql && l === ql || qa && ar === qa) r = 0;           // nom exact
+      else if (ql && l.indexOf(ql) === 0 || qa && ar.indexOf(qa) === 0) r = 1;   // début du nom
+      else if (qs.length >= 2 && sq === qs) r = 2;                 // même squelette (Yaasin = Yâ-Sîn)
+      else if (ql && l.indexOf(ql) >= 0 || qa && ar.indexOf(qa) >= 0) r = 3;
+      else if (qs.length >= 2 && sq.indexOf(qs) >= 0) r = 4;
+      a.hidden = r === 9; if (r < 9) n++;
+      rangs.push([r, +a.getAttribute('data-n'), a]);
+    });
+    rangs.sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).forEach(function (x) { liste.appendChild(x[2]); });
+    document.getElementById('qVide').hidden = n > 0;
+  });
   function pageJukki(j) {
     localStorage.setItem('dmmw.jukki', String(j));
     var k = kaamil(), h1 = 2 * j - 1, h2 = 2 * j, n = PAGES[j] || 0, x = k.jukki[j - 1] || {};
