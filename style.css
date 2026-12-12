@@ -408,3 +408,7 @@ body { background-color: var(--fond); background-image: url("data:image/svg+xml,
 .ck-bas b { font-size: 34px; line-height: 1; font-weight: 900; letter-spacing: 1px; text-shadow: 0 3px 10px rgba(0,0,0,.4); }
 .ck-or { background: linear-gradient(180deg, #E9B949, #C8922A); color: #fff; font-weight: 800; font-size: 14px; padding: 3px 12px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .ck-bas small { opacity: .9; font-size: 12px; }
+.pts-bas { display: flex; justify-content: center; gap: 22px; margin: 4px 0 16px; font-weight: 800; font-size: 18px; color: var(--texte); }
+.pts-bas span { display: flex; align-items: center; gap: 7px; }
+.pts-bas i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.pts-bas i.ok { background: var(--ok); } .pts-bas i.en { background: var(--encours); } .pts-bas i.ko { background: var(--ko); }

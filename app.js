@@ -353,7 +353,7 @@
       '<div class="couv-k a" style="background-image:url(' + KK.couv + ')"><img class="ck-logo" src="img/logo.png" alt=""><div class="ck-bas"><b>' + nomK.toUpperCase() + '</b><span class="ck-or">' + esc(p.titre) + '</span><small>Daara Miftahoul Mounah Wassoul · ' + p.xasidas.length + ' xasida</small></div></div>' :
       '<h1>' + esc(p.titre) + '</h1><p class="muted" style="margin-top:-8px">' + nomK + ' · ' + p.xasidas.length + ' xasida</p>');
     if (S.admin) h += '<div class="row" style="margin-bottom:12px"><button class="btn petit" data-act="xadd" data-k="' + k + '">+ Yokk xasida</button><button class="btn ligne petit" data-act="ptitre" data-k="' + k + '">Soppi tur programme bi</button></div>';
-    h += legende() + '<div class="compte3"><div class="c-ok"><b>' + c.ok + '</b><small>Répété nañ ko</small></div><div class="c-en"><b>' + c.en + '</b><small>Ñu ngi koy répété</small></div><div class="c-ko"><b>' + c.ko + '</b><small>Répétéwuñu ko</small></div></div>';
+    // (les compteurs sont affichés sous la liste, en pastilles de couleur sans texte)
     h += '<section class="card a">';
     if (!p.xasidas.length) h += '<p class="muted">Programme bi bindagul.</p>';
     p.xasidas.forEach(function (x, i) {
@@ -365,7 +365,7 @@
         '</div>' + (S.admin ? '<button class="cloche ' + s + '" data-act="xcycle" data-k="' + k + '" data-i="' + i + '" title="' + lib + ' (bës ngir soppi)" aria-label="' + lib + '">' : '<span class="cloche ' + s + '" title="' + lib + '" aria-label="' + lib + '">') +
         I.cloche + (S.admin ? '</button>' : '</span>') + '</div>';
     });
-    h += '</section>';
+    h += '</section><div class="pts-bas a" aria-label="Répété nañ ko : ' + c.ok + ', ñu ngi koy répété : ' + c.en + ', répétéwuñu ko : ' + c.ko + '"><span><i class="ok"></i>' + c.ok + '</span><span><i class="en"></i>' + c.en + '</span><span><i class="ko"></i>' + c.ko + '</span></div>';
     if (S.admin && p.xasidas.length) h += '<p class="muted">Bës ci cloche bi ngir soppi : rouge → orange (ñu ngi koy répété) → vert (pare).</p>';
     return h;
   }
