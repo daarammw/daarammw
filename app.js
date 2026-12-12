@@ -277,21 +277,17 @@
 
   // ---------- page des kurel ----------
   function pageKurels() {
-    var h = '<h1 class="a">Kurel yi</h1>';
+    var h = '<h1 class="a">Kurel yi</h1><div class="grille-k">';
     h += KURELS.map(function (x) {
       var p = prog(x.id), c = compter(p.xasidas), pc = pcKurel(x.id);
       var nb = S.membres.filter(function (m) { return m.kurel === x.id; }).length;
-      var en = p.xasidas.filter(function (z) { return statut(z) === 'en'; });
-      var finis = p.xasidas.filter(function (z) { return statut(z) === 'ok' && z.fini; }).sort(function (u, w) { return w.fini - u.fini; });
       var moi = S.membre.kurel === x.id;
-      return '<a class="kurel-carte ' + x.id + ' a" href="#/programme/' + x.id + '"><div class="haut">' + anneau(pc, 84) +
-        '<div><h2>' + x.nom + (moi ? ' <span class="tag" style="vertical-align:middle">Sa kurel</span>' : '') + '</h2><div class="sous">' + esc(p.titre) + '</div><div class="sous">' + nb + ' membre' + (nb > 1 ? 's' : '') + ' · ' + p.xasidas.length + ' xasida</div></div></div>' +
-        '<div class="chiffres"><div><b>' + c.ok + '</b><small><i style="background:#4cd68a"></i>Pare</small></div><div><b>' + c.en + '</b><small><i style="background:#ffb547"></i>Ñu ngi ci</small></div><div><b>' + c.ko + '</b><small><i style="background:#ff7a70"></i>Des na</small></div></div>' +
-        en.map(function (z) { return '<div class="live"><i></i><span><small>Ñu ngi koy répété léegi</small><b>' + esc(z.titre) + '</b>' + (z.zone ? '<small>⏱ ' + esc(z.zone) + '</small>' : '') + '</span></div>'; }).join('') +
-        (finis.length ? '<div class="dernier">✓ Mujj bi ñu pare : <b>' + esc(finis[0].titre) + '</b> (' + ilYa(finis[0].fini) + ')</div>' : '') +
-        '<div class="suite"><span>Xool programme bi</span>' + I.fl + '</div></a>';
+      return '<a class="kurel-carre ' + x.id + ' a" href="#/programme/' + x.id + '">' + (moi ? '<span class="sa">Sa kurel</span>' : '') +
+        (c.en ? '<span class="live-pt" title="Ñu ngi répété léegi"></span>' : '') + anneau(pc, 64) +
+        '<h2>' + x.nom + '</h2><small>' + p.xasidas.length + ' xasida · ' + nb + ' membre' + (nb > 1 ? 's' : '') + '</small>' +
+        '<span class="pts"><span><i style="background:#4cd68a"></i>' + c.ok + '</span><span><i style="background:#ffb547"></i>' + c.en + '</span><span><i style="background:#ff7a70"></i>' + c.ko + '</span></span></a>';
     }).join('');
-    return h;
+    return h + '</div>';
   }
 
   function prog(k) { var p = C(k); return { titre: p.titre || 'Programme Màggal 2027', xasidas: p.xasidas || [] }; }
