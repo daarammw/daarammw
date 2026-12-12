@@ -561,7 +561,7 @@
     var pj = prochaineJulli(), dj = localStorage.getItem('dmmw.julli') !== '0';
     var h = ongletsJulli('/julli') + '<div class="julli-hero a"><div class="jh-fond"></div><div class="jh-txt"><span class="jh-ar">السَّلَامُ عَلَيْكُمْ</span><b>Jàmm ak salaam, mbokk taalibe bi</b>' +
       '<small>' + esc(dateWo(new Date().toISOString().slice(0, 10))) + (dateHijri() ? ' · ' + dateHijri() : '') + '</small>' +
-      (pj ? '<div class="jh-proch"><small>Julli bi ci topp</small><b>' + pj.wo + ' <span>' + pj.ar + '</span></b><i>' + hm(pj.t) + ' · ci ' + dansMin(pj.t) + '</i></div>' : '') + '</div></div>';
+      '</div></div>' + (pj ? '<div class="jh-proch a"><small>Julli bi ci topp</small><b>' + pj.wo + ' <span>' + pj.ar + '</span></b><i>' + hm(pj.t) + ' · ci ' + dansMin(pj.t) + '</i></div>' : '');
     h += '<section class="card julli-liste a">';
     a.liste.forEach(function (x) {
       var passe = x.t <= Date.now(), on = pj && pj.id === x.id && pj.t.getDate() === x.t.getDate();
