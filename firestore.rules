@@ -1,0 +1,42 @@
+rules_version = '2';
+// DAARA MMW — règles de sécurité Firestore (projet Firebase de la daara).
+// À coller dans la console Firebase : Firestore Database → Règles → Publier.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function connecte() { return request.auth != null; }
+    function moi(uid) { return connecte() && request.auth.uid == uid; }
+    function chemin(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function changes() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function texte(v, max) { return v is string && v.size() <= max; }
+
+    function dSuper() { return connecte() && (request.auth.token.email == '776068552@daaramm.app' || request.auth.uid in ['d9ZFKWIieZgRMDGOpatmLhl0Fee2']); }
+    function dAdmin() { return dSuper() || (connecte() && exists(chemin('daara_admins', request.auth.uid))); }
+
+    match /daara_membres/{uid} {
+      allow read: if connecte();
+      allow create: if moi(uid)
+        && request.resource.data.keys().hasOnly(['nom', 'kurel', 'contact', 'createdAt'])
+        && texte(request.resource.data.nom, 60) && texte(request.resource.data.contact, 80)
+        && request.resource.data.kurel in ['k1', 'k2', 'k3', 'soxna'];
+      allow update: if dSuper()
+        || (moi(uid) && changes().hasOnly(['nom', 'kurel']) && texte(request.resource.data.nom, 60)
+            && request.resource.data.kurel in ['k1', 'k2', 'k3', 'soxna']);
+      allow delete: if dSuper();
+    }
+
+    match /daara_admins/{uid} {
+      allow read: if connecte();
+      allow write: if dSuper();
+    }
+
+    match /daara_contenu/{doc} {
+      allow read: if connecte();
+      allow write: if dAdmin() && doc in ['affiche', 'k1', 'k2', 'k3', 'kaamil', 'xibaar'];
+    }
+
+    match /daara_paiements/{doc} {
+      allow read: if connecte();
+      allow write: if dAdmin() && doc.matches('^(k1|k2|k3|soxna)_[0-9]{4}$');
+    }
+  }
+}
