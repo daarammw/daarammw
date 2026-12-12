@@ -139,6 +139,7 @@
     else if (r === '/mensualite') html = pageMens();
     else if (r === '/kaamil') html = pageKaamil();
     else if (r === '/suuraat') html = pageSuuraat();
+    else if (r === '/jukkiyi') html = pageJukkiYi();
     else if (/^\/jukki\/\d+$/.test(r) && +r.slice(7) >= 1 && +r.slice(7) <= 30) html = pageJukki(+r.slice(7));
     else if (/^\/jang\/\d+$/.test(r) && +r.slice(6) >= 1 && +r.slice(6) <= 60) html = pageJang(+r.slice(6));
     else if (r === '/compte') html = pageCompte();
@@ -151,7 +152,7 @@
     var q = (location.hash.split('?')[1] || '').match(/s=(\d+)/);
     if (q && aDefiler !== location.hash) { var el = document.getElementById('s-' + q[1]); if (el) { aDefiler = location.hash; el.scrollIntoView(); window.scrollBy(0, -120); } }
     Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) {
-      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : t === '/kaamil' ? (r === t || r.indexOf('/jang') === 0 || r.indexOf('/jukki') === 0 || r === '/suuraat') : r === t);
+      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : t === '/kaamil' ? (r === t || r.indexOf('/jang') === 0 || r.indexOf('/jukki') === 0 || r === '/suuraat' || r === '/jukkiyi') : r === t);
     });
   }
   window.addEventListener('hashchange', function () { aDefiler = null; window.scrollTo(0, 0); rendre(); });
@@ -387,8 +388,12 @@
       '<div class="barre"><i style="width:' + pc + '%"></i></div><p class="muted" style="margin:0 0 12px">Kaamil yi ñu jàng ba mat : <b>' + k.yoon + '</b></p>' +
       '<a class="btn plein" href="#/jukki/' + der + '">' + I.livre + (der > 1 ? ' Kontinye : Jukki ' + der : ' Jàng Kaamil bi') + '</a>' +
       (S.admin ? '<div class="row" style="margin-top:10px"><button class="btn ligne petit" data-act="kfin">Kaamil bi mat na</button></div>' : '') + '</section>';
-    h += kaawSuuraat();
-    h += '<h2>Jukki yi (30) · ñaari hizb ci bu nekk</h2><div class="grille-j">';
+    h += '<div class="kaaw-duo">' + kaaw('#/jukkiyi', 'Jukki yi (30)', 'الأَجْزَاءُ', 'Jukki yi', '30 jukki · 60 hizb') + kaaw('#/suuraat', 'Suuraat yi (114)', 'سُوَرُ القُرْآنِ', 'Suuraat yi', '114 suuraat') + '</div>';
+    return h;
+  }
+  function pageJukkiYi() {
+    var k = kaamil();
+    var h = '<a class="retour" href="#/kaamil">' + I.retour + ' Kaamil</a><h1 class="a">Jukki yi (30)</h1><p class="muted" style="margin-top:-6px">Ñaari hizb ci jukki bu nekk · 60 hizb</p><div class="grille-j">';
     for (var i = 0; i < 30; i++) {
       var x = k.jukki[i] || {}, h1 = 2 * i + 1, h2 = h1 + 1, fini = k.hizb[h1 - 1] === '1' && k.hizb[h2 - 1] === '1';
       h += '<div class="jukki ' + (fini ? 'fini' : (x.nom ? 'pris' : '')) + '"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><a href="#/jukki/' + (i + 1) + '" style="text-decoration:none"><b>Jukki ' + (i + 1) + (fini ? ' ✓' : '') + '</b></a>' +
@@ -400,9 +405,9 @@
     return h + '</div>';
   }
   // Bouton « couverture » qui ouvre la liste des 114 sourates.
-  function kaawSuuraat() {
-    return '<a class="kaaw a" href="#/suuraat" aria-label="Suuraat yi (114)"><span class="kaaw-cadre"><span class="kaaw-haut">القُرْآنُ الكَرِيمُ</span>' +
-      '<span class="kaaw-ovale"><span class="kaaw-ar">سُوَرُ القُرْآنِ</span><b>Suuraat yi</b><small>114 suuraat · bësal fii</small></span>' +
+  function kaaw(lien, label, ar, tur, ndaw) {
+    return '<a class="kaaw a" href="' + lien + '" aria-label="' + label + '"><span class="kaaw-cadre"><span class="kaaw-haut">القُرْآنُ الكَرِيمُ</span>' +
+      '<span class="kaaw-ovale"><span class="kaaw-ar">' + ar + '</span><b>' + tur + '</b><small>' + ndaw + '</small></span>' +
       '<span class="kaaw-bas">رِوَايَةُ وَرْشٍ</span></span></a>';
   }
   function plat(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[‘’'`ʿʾ\-\s]/g, '').replace(/^(al|an|ar|as|at|ad|adh|ash|az)(?=[a-z])/, ''); }
