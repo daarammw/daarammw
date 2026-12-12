@@ -131,7 +131,9 @@
       S.admin = S.superAdmin || !!S.admins[u.uid]; rendre();
     }, function () {}));
     ecoutes.push(db.collection('daara_contenu').onSnapshot(function (q) {
-      S.contenu = {}; q.forEach(function (d) { S.contenu[d.id] = d.data(); }); rendre();
+      S.contenu = {}; q.forEach(function (d) { S.contenu[d.id] = d.data(); });
+      try { var ia = (S.contenu.intro || {}).audio; if (ia) { if (localStorage.getItem('dmmw.introAudio') !== ia) localStorage.setItem('dmmw.introAudio', ia); } else localStorage.removeItem('dmmw.introAudio'); } catch (e) {}
+      rendre();
     }, function (e) { console.warn(e); }));
     ecoutes.push(db.collection('daara_paiements').onSnapshot(function (q) {
       S.paiements = {}; q.forEach(function (d) { S.paiements[d.id] = d.data(); }); rendre();
@@ -300,7 +302,7 @@
         (a.lieu ? '<dt>Fan</dt><dd>' + esc(a.lieu) + '</dd>' : '') + '</dl>' +
         (a.details ? '<p>' + esc(a.details) + '</p>' : '') + '</section>';
     }
-    if (S.admin) h += '<div class="row" style="justify-content:center;margin-bottom:10px"><button class="btn or petit" data-act="affiche">Soppi affiche bi</button></div>';
+    if (S.admin) h += '<div class="row" style="justify-content:center;margin-bottom:10px"><button class="btn or petit" data-act="affiche">Soppi affiche bi</button><button class="btn ligne petit" data-act="intro">🎵 Xasida bu ubbi bi</button></div>';
     var pj = prochaineJulli();
     if (pj) h += '<a class="julli-une a" href="#/julli"><span class="ji">🕌</span><span><small>Julli bi ci topp · Touba</small><b>' + pj.wo + ' · ' + hm(pj.t) + '</b></span><span class="jr">' + dansMin(pj.t) + '</span></a>';
     // Kaamil de la semaine
@@ -628,9 +630,10 @@
     if (!el || el.hidden || !bt) return;
     bt.onclick = function () {
       sessionStorage.setItem('dmmw.intro', '1');
-      if (window.DMMW_INTRO_AUDIO) {
+      var src = (S.contenu.intro && S.contenu.intro.audio) || localStorage.getItem('dmmw.introAudio') || window.DMMW_INTRO_AUDIO;
+      if (src) {
         try {
-          var au = new Audio(window.DMMW_INTRO_AUDIO); au.volume = 1;
+          var au = new Audio(src); au.volume = 1;
           au.play().catch(function () {});
           setTimeout(function () { var f = setInterval(function () { au.volume = Math.max(0, au.volume - .1); if (au.volume <= 0) { clearInterval(f); au.pause(); } }, 150); }, 30000);
         } catch (e) {}
@@ -716,6 +719,27 @@
           fermer(); toast('Affiche bi denc nañ ko');
           if (nouvelle) xibaar('affiche', 'Affiche ' + (d.titre || 'guddi àjjuma') + ' bu bees génn na', [d.date ? dateWo(d.date) : '', d.heure ? d.heure.replace(':', 'h') : '', d.lieu].filter(Boolean).join(' · '));
         });
+      };
+    });
+  }
+
+  // Son de l'écran d'ouverture, choisi par un responsable (gardé dans daara_contenu/intro).
+  function editerIntro() {
+    var a = C('intro'), nouveau = null;
+    ouvrir('<h2>🎵 Xasida bu ubbi bi</h2><p class="muted" style="margin-top:-6px">Dafay dox bu nit bësee « Bismillah · Dugg » ci page bu njëkk bi. Tànnal benn audio bu gàtt (5 ba 30 saa, 700 Ko lu ëpp).</p><form id="fIn">' +
+      '<label for="inF">Fichier audio (mp3, m4a…)</label><input id="inF" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav">' +
+      '<div id="inEcoute" style="margin-top:10px">' + (a.audio ? '<audio controls src="' + esc(a.audio) + '" style="width:100%"></audio>' : '<p class="muted">Amagul xasida.</p>') + '</div>' +
+      boutons() + (a.audio ? '<button type="button" class="btn rouge petit" style="margin-top:10px" id="inFar">Far xasida bi</button>' : '') + '</form>', function () {
+      document.getElementById('inF').onchange = function () {
+        var f = this.files[0], err = document.getElementById('mErr'); if (!f) return;
+        if (f.size > 700 * 1024) { err.textContent = 'Fichier bi réy na lool (' + Math.round(f.size / 1024) + ' Ko). Dagg ko ba mu des 5 ba 20 saa.'; this.value = ''; return; }
+        var r = new FileReader(); r.onload = function () { nouveau = r.result; err.textContent = ''; document.getElementById('inEcoute').innerHTML = '<audio controls src="' + nouveau + '" style="width:100%"></audio>'; }; r.readAsDataURL(f);
+      };
+      var far = document.getElementById('inFar');
+      if (far) far.onclick = function () { if (confirm('Far xasida bi ?')) sauver('intro', { audio: '' }).then(function () { localStorage.removeItem('dmmw.introAudio'); fermer(); toast('Xasida bi far nañ ko'); }); };
+      document.getElementById('fIn').onsubmit = function (e) {
+        e.preventDefault(); if (!nouveau) { fermer(); return; }
+        sauver('intro', { audio: nouveau, maj: Date.now() }).then(function () { fermer(); toast('Xasida bi denc nañ ko'); });
       };
     });
   }
@@ -831,6 +855,7 @@
     if (!S.admin) return;
     switch (a) {
       case 'affiche': return editerAffiche();
+      case 'intro': return editerIntro();
       case 'xadd': return editerXasida(k, null);
       case 'xedit': return editerXasida(k, i);
       case 'ptitre': return editerTitre(k);

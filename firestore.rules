@@ -31,7 +31,7 @@ service cloud.firestore {
 
     match /daara_contenu/{doc} {
       allow read: if connecte();
-      allow write: if dAdmin() && doc in ['affiche', 'k1', 'k2', 'k3', 'kaamil', 'xibaar', 'julli'];
+      allow write: if dAdmin() && doc in ['affiche', 'k1', 'k2', 'k3', 'kaamil', 'xibaar', 'julli', 'intro'];
     }
 
     match /daara_paiements/{doc} {
