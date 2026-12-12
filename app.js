@@ -286,6 +286,8 @@
     var j = Math.floor(h / 24); if (j < 7) return 'am na ' + j + ' fan';
     var x = new Date(t); return x.getDate() + ' ' + MOIS_LONG[x.getMonth()] + ' ' + x.getFullYear();
   }
+  // Texte façon WhatsApp : *gras*, _italique_, ~barré~.
+  function wa(t) { return esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(^|[\s(])_([^_\n]+)_/g, '$1<i>$2</i>').replace(/~([^~\n]+)~/g, '<s>$1</s>'); }
   function pageAccueil() {
     var a = C('affiche'), ne = NOTIF.etat();
     var h = '<div class="affiche plein a" id="affiche">' + (a.image ? '<div class="flou" style="background-image:url(' + esc(a.image) + ')"></div>' : '') +
@@ -296,11 +298,11 @@
       '<div class="notif-ban a"><span>🔔</span><div><b>Bëgg nga xam bu guddi àjjuma amee ?</b><small>' + (ne === 'default' ? 'Ubbi notifications yi, dinga jot benn message ci sa téléphone.' : 'Njëkk def application bi ci sa écran (Partager → « Sur l’écran d’accueil »), te ubbi ko fa.') + '</small>' +
       (ne === 'default' ? '<button class="btn plein petit" data-act="notifs">Ubbi ko</button>' : '') + '</div><button class="suppr" data-act="notifbye" aria-label="Tëj">×</button></div>' : '');
     if (a.titre || a.date || a.heure || a.lieu || a.details) {
-      h += '<section class="card infos a"><h2>' + esc(a.titre || 'Guddi Àjjuma') + '</h2><dl>' +
+      h += '<section class="infos libre a"><h2>' + esc(a.titre || 'Guddi Àjjuma') + '</h2><dl>' +
         (a.date ? '<dt>Bés</dt><dd>' + esc(dateWo(a.date)) + '</dd>' : '') +
         (a.heure ? '<dt>Waxtu</dt><dd>' + esc(a.heure.replace(':', 'h')) + '</dd>' : '') +
         (a.lieu ? '<dt>Fan</dt><dd>' + esc(a.lieu) + '</dd>' : '') + '</dl>' +
-        (a.details ? '<p>' + esc(a.details) + '</p>' : '') + '</section>';
+        (a.details ? '<p>' + wa(a.details) + '</p>' : '') + '</section>';
     }
     if (S.admin) h += '<div class="row" style="justify-content:center;margin-bottom:10px"><button class="btn or petit" data-act="affiche">Soppi affiche bi</button></div>';
     var pj = prochaineJulli();

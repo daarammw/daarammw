@@ -446,3 +446,12 @@ body { overflow-x: hidden; }
 @keyframes halo { 0%, 100% { box-shadow: 0 0 0 6px rgba(255,255,255,.15), 0 0 30px rgba(90,167,214,.5); } 50% { box-shadow: 0 0 0 10px rgba(255,255,255,.2), 0 0 55px rgba(90,167,214,.9); } }
 
 @media (prefers-reduced-motion: reduce) { .intro-c img, .intro-ar, .intro-c b, .intro-c small, #introBtn { animation: none !important; opacity: 1 !important; clip-path: none !important; pointer-events: auto !important; } }
+/* Description de l'affiche : posée directement sur la page, sans cadre */
+.infos.libre { padding: 4px 6px 8px; margin: 0 0 14px; text-align: center; }
+.infos.libre h2 { font-size: 22px; letter-spacing: .5px; margin-bottom: 6px; }
+.infos.libre dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
+.infos.libre dt { display: none; }
+.infos.libre dd { color: var(--vert2); }
+.infos.libre dd + dt + dd::before { content: '· '; color: var(--doux); }
+.infos.libre p { margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--texte); }
+.infos.libre p b { color: var(--vert); }
