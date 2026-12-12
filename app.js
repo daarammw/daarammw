@@ -3,7 +3,7 @@
   'use strict';
   var DOM = '@daaramm.app';
   var MENS = window.DMMW_MENSUALITE || 2000;
-  var KURELS = [{ id: 'k1', nom: 'Kurel 1' }, { id: 'k2', nom: 'Kurel 2', affiche: 'img/kurel/k2-affiche.jpg', carre: 'img/kurel/k2-carre.jpg' }, { id: 'k3', nom: 'Kurel 3' }];
+  var KURELS = [{ id: 'k1', nom: 'Kurel 1', affiche: 'img/kurel/k1-affiche.jpg', carre: 'img/kurel/k1-carre.jpg' }, { id: 'k2', nom: 'Kurel 2', affiche: 'img/kurel/k2-affiche.jpg', carre: 'img/kurel/k2-carre.jpg' }, { id: 'k3', nom: 'Kurel 3' }];
   var GROUPES = KURELS.concat([{ id: 'soxna', nom: 'Soxna yi' }]);
   var MOIS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
   var MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];

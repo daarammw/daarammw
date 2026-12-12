@@ -463,3 +463,4 @@ body { overflow-x: hidden; }
 .kurel-carre.aff .live-pt { top: 34px; }
 .kurel-carre.aff .sa { z-index: 1; background: rgba(0,40,90,.75); }
 .couv-aff { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 18px; margin: 4px 0 12px; box-shadow: 0 10px 24px rgba(0,56,115,.25); }
+.kurel-carre.aff.k1 .pts { top: 32px; bottom: auto; left: 6px; right: auto; }
