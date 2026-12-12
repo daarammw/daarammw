@@ -3,7 +3,7 @@
   'use strict';
   var DOM = '@daaramm.app';
   var MENS = window.DMMW_MENSUALITE || 2000;
-  var KURELS = [{ id: 'k1', nom: 'Kurel 1', affiche: 'img/kurel/k1-affiche.jpg', carre: 'img/kurel/k1-carre.jpg' }, { id: 'k2', nom: 'Kurel 2', affiche: 'img/kurel/k2-affiche.jpg', carre: 'img/kurel/k2-carre.jpg' }, { id: 'k3', nom: 'Kurel 3' }];
+  var KURELS = [{ id: 'k1', nom: 'Kurel 1', affiche: 'img/kurel/k1-affiche.jpg', carre: 'img/kurel/k1-carre.jpg' }, { id: 'k2', nom: 'Kurel 2', affiche: 'img/kurel/k2-affiche.jpg', carre: 'img/kurel/k2-carre.jpg' }, { id: 'k3', nom: 'Kurel 3', affiche: 'img/kurel/k3-affiche.jpg', carre: 'img/kurel/k3-carre.jpg' }];
   var GROUPES = KURELS.concat([{ id: 'soxna', nom: 'Soxna yi' }]);
   var MOIS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
   var MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -358,8 +358,7 @@
   }
   function pageProgramme(k) {
     var p = prog(k), c = compter(p.xasidas), KK = KURELS[+k[1] - 1], nomK = KK.nom;
-    var h = '<a class="retour" href="#/kurel">' + I.retour + ' Kurel yi</a>' + (KK.affiche ?
-      '<img class="couv-aff a" src="' + KK.affiche + '" alt="' + nomK + ' · ' + esc(p.titre) + '">' : KK.couv ?
+    var h = KK.affiche ? '<div class="affiche plein prog"><div class="flou" style="background-image:url(' + KK.affiche + ')"></div><img src="' + KK.affiche + '" alt="' + nomK + ' · ' + esc(p.titre) + '"><a class="retour sur" href="#/kurel" aria-label="Dellu ci Kurel yi">' + I.retour + '</a><span class="defile">⌄</span></div>' : '<a class="retour" href="#/kurel">' + I.retour + ' Kurel yi</a>' + (KK.couv ?
       '<div class="couv-k a" style="background-image:url(' + KK.couv + ')"><img class="ck-logo" src="img/logo.png" alt=""><div class="ck-bas"><b>' + nomK.toUpperCase() + '</b><span class="ck-or">' + esc(p.titre) + '</span><small>Daara Miftahoul Mounah Wassoul · ' + p.xasidas.length + ' xasida</small></div></div>' :
       '<h1>' + esc(p.titre) + '</h1><p class="muted" style="margin-top:-8px">' + nomK + ' · ' + p.xasidas.length + ' xasida</p>');
     if (S.admin) h += '<div class="row" style="margin-bottom:12px"><button class="btn petit" data-act="xadd" data-k="' + k + '">+ Yokk xasida</button><button class="btn ligne petit" data-act="ptitre" data-k="' + k + '">Soppi tur programme bi</button></div>';
