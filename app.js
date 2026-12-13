@@ -148,7 +148,7 @@
   }
   if (auth) auth.onAuthStateChanged(function (u) {
     S.user = u; S.membre = null; S.membreCharge = false; S.contenu = {}; S.paiements = {}; S.presences = {};
-    S.superAdmin = !!(u && (u.email === tel(window.DMMW_ADMIN_TEL) + DOM || (window.DMMW_ADMIN_UIDS || []).indexOf(u.uid) >= 0)); S.admin = S.superAdmin;
+    S.superAdmin = !!(u && (window.DMMW_ADMIN_UIDS || []).indexOf(u.uid) >= 0); S.admin = S.superAdmin;
     if (u) { ecouter(); setTimeout(function () { enregistrerJeton().catch(function () {}); }, 2500); } else { arreter(); modeAuth = 'dugg'; }
     S.pret = true; rendre();
   }); else { S.pret = true; }
@@ -609,9 +609,9 @@
     if (S.admin) {
       h += '<h2>Membres yi (' + S.membres.length + ')</h2><section class="card">';
       S.membres.forEach(function (x) {
-        var resp = !!S.admins[x.uid], moi = x.uid === S.user.uid;
+        var resp = !!S.admins[x.uid], moi = x.uid === S.user.uid, chef = (window.DMMW_ADMIN_UIDS || []).indexOf(x.uid) >= 0;
         h += '<div class="membre"><span><b>' + esc(x.nom) + '</b><small>' + esc(nomGroupe(x.kurel)) + ' · ' + esc(x.contact || '') + '</small></span>' +
-          (S.superAdmin && !moi ? '<button class="btn petit ' + (resp ? 'or' : 'ligne') + '" data-act="resp" data-uid="' + esc(x.uid) + '">' + (resp ? '✓ Responsable' : 'Def ko responsable') + '</button>' : (resp || (moi && S.admin) ? '<span class="tag or">Responsable</span>' : '')) + '</div>';
+          (chef ? '<span class="tag or">Responsable bu mag</span>' : S.superAdmin && !moi ? '<button class="btn petit ' + (resp ? 'or' : 'ligne') + '" data-act="resp" data-uid="' + esc(x.uid) + '">' + (resp ? '✓ Responsable' : 'Def ko responsable') + '</button>' : (resp || (moi && S.admin) ? '<span class="tag or">Responsable</span>' : '')) + '</div>';
       });
       h += '</section>';
       if (S.superAdmin) h += '<p class="muted">Responsable yi mën nañ soppi affiche bi, programme yi, mensualité ak Kaamil.</p>';
