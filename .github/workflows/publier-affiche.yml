@@ -1,0 +1,29 @@
+name: Publier affiche
+on:
+  workflow_dispatch:
+    inputs:
+      image: { description: 'Chemin de l’image (img/affiches/…)', required: true }
+      date: { description: 'Date (AAAA-MM-JJ)', required: true }
+      heure: { description: 'Heure (HH:MM)', required: true, default: '21:00' }
+      titre: { description: 'Titre', required: false, default: 'Guddi Àjjuma' }
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: outils
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-audit --no-fund firebase-admin@12
+        working-directory: outils
+      - run: node publier-affiche.js
+        working-directory: outils
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          IMAGE: ${{ inputs.image }}
+          DATE: ${{ inputs.date }}
+          HEURE: ${{ inputs.heure }}
+          TITRE: ${{ inputs.titre }}
