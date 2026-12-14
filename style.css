@@ -488,3 +488,18 @@ body { overflow-x: hidden; }
 .affiche.plein.apres-ban { margin-top: 0; }
 .ban-plein { display: block; width: 100%; max-width: 560px; margin: 0 auto 14px; border-radius: 16px; box-shadow: 0 10px 26px rgba(0,0,0,.25); }
 .xib-img { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; margin: 8px 0 4px; }
+
+/* Mensualité : cartes par groupe */
+.mens-cartes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 4px; }
+.mens-carte { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 16px 14px 14px; border-radius: 18px; color: #fff; text-decoration: none; min-height: 132px; box-shadow: 0 6px 16px rgba(10,40,80,.18); overflow: hidden; }
+.mens-carte::after { content: ""; position: absolute; right: -24px; bottom: -24px; width: 96px; height: 96px; border-radius: 50%; border: 10px solid rgba(255,255,255,.12); }
+.mens-carte.g-k1 { background: linear-gradient(150deg, #1d4f8f, #0b2a55); }
+.mens-carte.g-k2 { background: linear-gradient(150deg, #2a8ad8, #0f5a9e); }
+.mens-carte.g-k3 { background: linear-gradient(150deg, #138a5a, #0a4d33); }
+.mens-carte.g-soxna { background: linear-gradient(150deg, #a8406b, #6b1f42); }
+.mens-carte .mc-ico { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.16); display: grid; place-items: center; margin-bottom: 8px; }
+.mens-carte .mc-ico svg { stroke: #E9B949; width: 24px; height: 24px; }
+.mens-carte small { opacity: .8; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.mens-carte b { font-size: 19px; }
+.mens-carte .mc-info { font-size: 12.5px; opacity: .9; margin-top: 4px; }
+.mens-carte:active { transform: scale(.98); }

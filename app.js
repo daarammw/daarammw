@@ -186,6 +186,7 @@
     if (m) html = pageProgramme(m[1]);
     else if (r === '/kurel') html = pageKurels();
     else if (r === '/mensualite') html = pageMens();
+    else if (/^\/mensualite\/(k[123]|soxna)$/.test(r)) html = pageMens(r.slice(12));
     else if (r === '/kaamil') html = pageKaamil();
     else if (r === '/suuraat') html = pageSuuraat();
     else if (r === '/jukkiyi') html = pageJukkiYi();
@@ -202,7 +203,7 @@
     var q = (location.hash.split('?')[1] || '').match(/s=(\d+)/);
     if (q && aDefiler !== location.hash) { var el = document.getElementById('s-' + q[1]); if (el) { aDefiler = location.hash; el.scrollIntoView(); window.scrollBy(0, -120); } }
     Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) {
-      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : t === '/julli' ? (r === t || r === '/mensualite') : t === '/kaamil' ? (r === t || r.indexOf('/jukki') === 0 || r === '/suuraat' || r === '/jukkiyi') : r === t);
+      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : t === '/julli' ? (r === t || r.indexOf('/mensualite') === 0) : t === '/kaamil' ? (r === t || r.indexOf('/jukki') === 0 || r === '/suuraat' || r === '/jukkiyi') : r === t);
     });
   }
   window.addEventListener('hashchange', function () { aDefiler = null; window.scrollTo(0, 0); rendre(); });
@@ -416,9 +417,26 @@
   function lignes(g, an) { return ((S.paiements[docPaie(g, an)] || {}).lignes || []).slice(); }
   // La mensualité est fermée tant qu'un responsable ne l'a pas ouverte (réglage gardé dans le document « affiche »).
   function mensOuverte() { return C('affiche').mensOuvert === true; }
-  function pageMens() {
-    var h = ongletsJulli('/mensualite') + '<h1 class="a">Mensualité</h1>';
-    if (mensOuverte()) return h + samaMens() + (S.admin ? '<div class="row a" style="margin-bottom:10px"><button class="btn ligne petit" data-act="mensbascule">🔒 Tëj mensualité bi</button></div>' : '') + panneauMens();
+  var ICO_MENS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h12v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></svg>';
+  function cartesMens() {
+    var an = new Date().getFullYear();
+    return '<div class="mens-cartes a">' + GROUPES.map(function (x) {
+      var l = lignes(x.id, an), mt = (S.paiements[docPaie(x.id, an)] || {}).montant || MENS, tot = 0;
+      l.forEach(function (r) { tot += (String(r.mois || '').match(/1/g) || []).length * mt; });
+      return '<a class="mens-carte g-' + x.id + '" href="#/mensualite/' + x.id + '"><span class="mc-ico">' + ICO_MENS + '</span>' +
+        '<small>Mensualité</small><b>' + esc(x.nom) + '</b><span class="mc-info">' + l.length + ' nit · ' + F(tot) + '</span></a>';
+    }).join('') + '</div>';
+  }
+  function pageMens(g) {
+    var h;
+    if (g) {
+      S.groupe = g;
+      h = '<a class="retour" href="#/mensualite">' + I.retour + ' Mensualité</a><h1 class="a">Mensualité · ' + esc(nomGroupe(g)) + '</h1>';
+      if (!mensOuverte()) return h + '<p class="muted">Mensualité bi tëj na.</p>';
+      return h + panneauMens(true);
+    }
+    h = ongletsJulli('/mensualite') + '<h1 class="a">Mensualité</h1>';
+    if (mensOuverte()) return h + samaMens() + cartesMens() + (S.admin ? '<div class="row a" style="margin-top:12px"><button class="btn ligne petit" data-act="mensbascule">🔒 Tëj mensualité bi</button></div>' : '');
     return h + '<section class="card ferme a"><div class="cadenas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>' +
       '<h2>Mensualité bi tëj na</h2><p class="muted">Dina ubbiku bu ndigal bi ñëwee. Jërëjëf ci sa muñ.</p>' +
       (S.admin ? '<button class="btn" data-act="mensbascule">Ubbi mensualité bi</button>' : '') + '</section>';
@@ -434,10 +452,10 @@
       '<p><b>' + F(n * mt) + '</b> la joxe ci ' + an + ' (' + n + ' weer).' + (des ? ' <span class="sm-des">' + des + ' weer ' + (des > 1 ? 'ñoo des' : 'moo des') + ' : ' + F(des * mt) + '</span>' : ' <span class="sm-ok">Amoo bor. Jërëjëf !</span>') + '</p></section>';
     return h;
   }
-  function panneauMens() {
+  function panneauMens(seul) {
     var g = S.groupe, an = S.annee, l = lignes(g, an), mt = (S.paiements[docPaie(g, an)] || {}).montant || MENS;
-    var h = '<section class="card a"><h2 style="margin-top:0">Mensualité · ' + F(mt) + ' ci weer wu nekk</h2>' +
-      '<div class="groupes">' + GROUPES.map(function (x) { return '<button data-groupe="' + x.id + '" class="' + (g === x.id ? 'on' : '') + '">' + x.nom + '</button>'; }).join('') + '</div>' +
+    var h = '<section class="card a"><h2 style="margin-top:0">' + F(mt) + ' ci weer wu nekk</h2>' + (seul ? '' :
+      '<div class="groupes">' + GROUPES.map(function (x) { return '<button data-groupe="' + x.id + '" class="' + (g === x.id ? 'on' : '') + '">' + x.nom + '</button>'; }).join('') + '</div>') +
       '<div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="btn ligne petit" data-annee="-1">‹ ' + (an - 1) + '</button><b>' + an + '</b><button class="btn ligne petit" data-annee="1">' + (an + 1) + ' ›</button></div>';
     var total = 0;
     if (!l.length) h += '<p class="muted">Kenn bindagul ci ' + GROUPES.filter(function (x) { return x.id === g; })[0].nom + ' ci ' + an + '.</p>';
