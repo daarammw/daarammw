@@ -353,10 +353,10 @@
     var xs = (C('xibaar').items || []).slice().sort(function (p, q) { return q.t - p.t; });
     h += '<div class="titre-sec"><h2>Xibaar yi</h2>' + (S.admin ? '<button class="btn petit" data-act="xibadd">+ Yokk xibaar</button>' : '') + '</div>';
     if (!xs.length) h += '<p class="muted">Amagul xibaar.</p>';
-    var ico = { kaamil: I.etoile, rep: I.cloche, en: I.cloche, affiche: I.image, info: I.info };
+    var ico = { kaamil: I.etoile, rep: I.cloche, en: I.cloche, affiche: I.image, banniere: I.image, info: I.info };
     h += '<div>' + xs.map(function (x) {
       return '<div class="card xib a"><span class="pastille ' + esc(x.type) + '">' + (ico[x.type] || I.info) + '</span><div class="corps"><b>' + esc(x.titre) + '</b>' +
-        (x.texte ? '<p>' + esc(x.texte) + '</p>' : '') + '<span class="quand">' + ilYa(x.t) + '</span></div>' +
+        (x.texte ? '<p>' + esc(x.texte) + '</p>' : '') + (x.image && /^img\//.test(x.image) ? '<a href="' + (x.type === 'banniere' ? '#/banniere' : '#/') + '"><img class="xib-img" src="' + esc(x.image) + '" alt="" loading="lazy"></a>' : '') + '<span class="quand">' + ilYa(x.t) + '</span></div>' +
         (S.admin ? '<button class="suppr" data-act="xibdel" data-id="' + esc(x.id) + '" aria-label="Far xibaar bi">×</button>' : '') + '</div>';
     }).join('') + '</div>';
     return h;
@@ -750,9 +750,10 @@
   function majXasidas(k, f) { var p = prog(k), l = p.xasidas.slice(); f(l); return sauver(k, { titre: p.titre, xasidas: l }); }
   function nomK(k) { return KURELS[+k[1] - 1].nom; }
   // Xibaar : nouvelles (automatiques ou écrites par un responsable), 40 au plus.
-  function xibaar(type, titre, texte) {
-    var l = (C('xibaar').items || []).slice();
-    l.push({ id: uid(), type: type, titre: String(titre).slice(0, 160), texte: String(texte || '').slice(0, 1500), t: Date.now() });
+  function xibaar(type, titre, texte, image) {
+    var l = (C('xibaar').items || []).slice(), it = { id: uid(), type: type, titre: String(titre).slice(0, 160), texte: String(texte || '').slice(0, 1500), t: Date.now() };
+    if (image && /^img\//.test(image)) it.image = image;
+    l.push(it);
     l.sort(function (p, q) { return q.t - p.t; });
     return sauver('xibaar', { items: l.slice(0, 40) });
   }
@@ -783,7 +784,7 @@
         var d = { titre: v('bnT').trim(), texte: v('bnX').trim() };
         if (nouvelle) { d.image = nouvelle; d.large = ''; }
         if (!nouvelle && !b.image && !b.large) { document.getElementById('mErr').textContent = 'Tànnal benn nataal.'; return; }
-        sauver('banniere', d).then(function () { fermer(); toast('Bannière bi denc nañu ko'); });
+        sauver('banniere', d).then(function () { fermer(); toast('Bannière bi denc nañu ko'); if (nouvelle) xibaar('banniere', d.titre || 'Affiche bu bees', 'Mbokk taalibe bi, xool affiche bu bees bi.'); });
       };
     });
   }

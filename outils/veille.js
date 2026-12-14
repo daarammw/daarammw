@@ -9,7 +9,9 @@ admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.F
 const db = admin.firestore();
 const SITE = 'https://daarammw.github.io/daarammw/';
 const DUREE = (Number(process.env.DUREE_MIN) || 350) * 60000, FIN = Date.now() + DUREE;
-const TYPES = ['affiche', 'info', 'kaamil', 'rep', 'en'];
+const TYPES = ['affiche', 'info', 'kaamil', 'rep', 'en', 'banniere'];
+// Image d'une notification : seulement un fichier du site (pas une image collée en data:).
+const img = p => (p && /^img\/[\w./-]+\.(jpg|jpeg|png|webp)$/.test(p) ? SITE + p : undefined);
 const hm = t => t.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Dakar' });
 const log = m => console.log(new Date().toISOString().slice(11, 19) + ' ' + m);
 
@@ -19,8 +21,9 @@ async function envoyer(n, lien, tag, filtre) {
   let ok = 0, ko = 0;
   for (let i = 0; i < jetons.length; i += 500) {
     const lot = jetons.slice(i, i + 500);
-    const r = await admin.messaging().sendEachForMulticast({ tokens: lot, notification: n,
-      webpush: { notification: { icon: SITE + 'img/icon-192.png', badge: SITE + 'img/icon-192.png', tag }, fcmOptions: { link: lien } } });
+    const { image, ...txt } = n;
+    const r = await admin.messaging().sendEachForMulticast({ tokens: lot, notification: image ? { ...txt, imageUrl: image } : txt,
+      webpush: { notification: { icon: SITE + 'img/icon-192.png', badge: SITE + 'img/icon-192.png', tag, ...(image ? { image } : {}) }, fcmOptions: { link: lien } } });
     ok += r.successCount; ko += r.failureCount;
     const morts = [];
     r.responses.forEach((rep, k) => { const c = rep.error && rep.error.code; if (c === 'messaging/registration-token-not-registered' || c === 'messaging/invalid-registration-token') morts.push(lot[k]); else if (c) log('erreur ' + c); });
@@ -32,7 +35,8 @@ async function envoyer(n, lien, tag, filtre) {
 function message(x, aff) {
   const plus = x.texte ? ' · ' + x.texte : '';
   switch (x.type) {
-    case 'affiche': { const tur = aff.titre || 'Guddi àjjuma'; return { title: '🌙 ' + tur, body: 'Mbokk taalibe bi, ' + tur.toLowerCase() + ' am na' + (x.texte ? ' : ' + x.texte : '') + '. Bësal fii ngir gis affiche bi.' }; }
+    case 'affiche': { const tur = aff.titre || 'Guddi àjjuma'; return { title: '🌙 ' + tur, body: 'Mbokk taalibe bi, ' + tur.toLowerCase() + ' am na' + (x.texte ? ' : ' + x.texte : '') + '. Bësal fii ngir gis affiche bi.', image: img(aff.image) }; }
+    case 'banniere': return { title: '📣 ' + x.titre, body: (x.texte || 'Mbokk taalibe bi, xool affiche bu bees bi.') + ' Bësal fii ngir gis affiche bi.', image: img(x.image) };
     case 'rep': return { title: '✅ Répétition pare na', body: x.titre + plus };
     case 'en': return { title: '🔔 Répétition tambali na', body: x.titre + plus };
     case 'kaamil': return { title: '📖 Kaamil bi mat na', body: x.titre + plus };
@@ -52,7 +56,7 @@ function surXibaar(snap) {
     if (maxT > marque.dernier) await ref.set({ dernier: maxT });
     if (!nouveaux.length) return;
     const aff = (await db.doc('daara_contenu/affiche').get()).data() || {};
-    for (const x of nouveaux) await envoyer(message(x, aff), SITE, 'dmmw-' + x.id);
+    for (const x of nouveaux) await envoyer(message(x, aff), x.type === 'banniere' ? SITE + '#/banniere' : SITE, 'dmmw-' + x.id);
   }).catch(e => log('xibaar : ' + e.message));
 }
 
