@@ -191,6 +191,7 @@
     else if (r === '/jukkiyi') html = pageJukkiYi();
     else if (/^\/jukki\/\d+$/.test(r) && +r.slice(7) >= 1 && +r.slice(7) <= 30) html = pageJukki(+r.slice(7));
     else if (r === '/compte') html = pageCompte();
+    else if (r === '/banniere') html = pageBanniere();
     else if (r === '/julli') html = pageJulli();
     else html = pageAccueil();
     if (r !== derniereRoute) { // animation seulement quand on ouvre une page, pas à chaque mise à jour
@@ -313,9 +314,19 @@
         (S.admin ? '<div class="nd-adm"><button data-act="ndedit" data-id="' + esc(x.id) + '" aria-label="Soppi">✎</button><button data-act="nddel" data-id="' + esc(x.id) + '" aria-label="Far">×</button></div>' : '') + '</div>';
     }).join('');
   }
+  function pageBanniere() {
+    var b = C('banniere'), im = b.image || b.large;
+    var h = '<a class="retour" href="#/">' + I.retour + ' Accueil</a>';
+    if (!im && !b.texte) h += '<p class="muted">Amul bannière léegi.</p>';
+    if (im) h += '<img class="ban-plein a" src="' + esc(im) + '" alt="' + esc(b.titre || '') + '">';
+    if (b.titre || b.texte) h += '<section class="infos libre a">' + (b.titre ? '<h2>' + esc(b.titre) + '</h2>' : '') + (b.texte ? '<p>' + wa(b.texte) + '</p>' : '') + '</section>';
+    if (S.admin) h += '<div class="row" style="justify-content:center"><button class="btn or petit" data-act="banniere">' + (im ? 'Soppi bannière bi' : 'Def benn bannière') + '</button>' + (im ? '<button class="btn ligne petit" data-act="banfar">Far bannière bi</button>' : '') + '</div>';
+    return h;
+  }
   function pageAccueil() {
-    var a = C('affiche'), ne = NOTIF.etat();
-    var h = '<div class="affiche plein a" id="affiche">' + (a.image ? '<div class="flou" style="background-image:url(' + esc(a.image) + ')"></div>' : '') +
+    var a = C('affiche'), ne = NOTIF.etat(), bn = C('banniere'), bImg = bn.large || bn.image;
+    var h = bImg ? '<a class="banniere a" href="#/banniere" aria-label="' + esc(bn.titre || 'Bannière') + '"><img src="' + esc(bImg) + '" alt="' + esc(bn.titre || '') + '"></a>' : '';
+    h += '<div class="affiche plein a' + (bImg ? ' apres-ban' : '') + '" id="affiche">' + (a.image ? '<div class="flou" style="background-image:url(' + esc(a.image) + ')"></div>' : '') +
       (a.image ? '<img src="' + esc(a.image) + '" alt="Affiche ' + esc(a.titre || 'guddi àjjuma') + '">' :
         '<div class="vide"><img src="img/logo.png" alt=""><b>GUDDI ÀJJUMA</b><span>Affiche bu bees dina feeñ fii.</span></div>') +
       '<span class="badge">GUDDI ÀJJUMA</span>' + rebours(a) + '<span class="defile">⌄</span></div>';
@@ -756,6 +767,26 @@
     });
   }
 
+  function editerBanniere() {
+    var b = C('banniere'), nouvelle = null;
+    ouvrir('<h2>Bannière bi</h2><form id="fBn"><label for="bnImg">Nataal bi</label><input id="bnImg" type="file" accept="image/*">' +
+      '<div class="apercu" id="bnAp">' + (b.image || b.large ? '<img src="' + esc(b.image || b.large) + '" alt="">' : '') + '</div>' +
+      '<label for="bnT">Tur</label><input id="bnT" maxlength="100" value="' + esc(b.titre || '') + '">' +
+      '<label for="bnX">Leeral (dina feeñ ci suuf nataal bi)</label><textarea id="bnX" maxlength="2000">' + esc(b.texte || '') + '</textarea>' + boutons() + '</form>', function () {
+      document.getElementById('bnImg').onchange = function () {
+        var fi = this.files[0]; if (!fi) return;
+        compresser(fi).then(function (d) { nouvelle = d; document.getElementById('bnAp').innerHTML = '<img src="' + d + '" alt="">'; })
+          .catch(function () { document.getElementById('mErr').textContent = 'Nataal bii mënul a ubbiku.'; });
+      };
+      document.getElementById('fBn').onsubmit = function (e) {
+        e.preventDefault();
+        var d = { titre: v('bnT').trim(), texte: v('bnX').trim() };
+        if (nouvelle) { d.image = nouvelle; d.large = ''; }
+        if (!nouvelle && !b.image && !b.large) { document.getElementById('mErr').textContent = 'Tànnal benn nataal.'; return; }
+        sauver('banniere', d).then(function () { fermer(); toast('Bannière bi denc nañu ko'); });
+      };
+    });
+  }
   function editerNdaje(id) {
     var l = (C('ndaje').items || []).slice(), x = l.filter(function (y) { return y.id === id; })[0] || {};
     ouvrir('<h2>' + (id ? 'Soppi ndaje bi' : 'Ndaje bu bees') + '</h2><form id="fNd"><label for="ndT">Tur</label><input id="ndT" required maxlength="100" value="' + esc(x.titre || '') + '" placeholder="Ex : Ndaje kurel yi">' +
@@ -855,6 +886,8 @@
       majKaamil(function (k2) { var t = k2.hizb.split(''); t[i] = t[i] === '1' ? '0' : '1'; k2.hizb = t.join(''); }); return; }
     if (!S.admin) return;
     switch (a) {
+      case 'banniere': return editerBanniere();
+      case 'banfar': if (confirm('Far bannière bi ?')) sauver('banniere', { image: '', large: '', titre: '', texte: '' }).then(function () { location.hash = '#/'; }); return;
       case 'ndadd': return editerNdaje(null);
       case 'ndedit': return editerNdaje(b.getAttribute('data-id'));
       case 'nddel': var idn = b.getAttribute('data-id'); if (confirm('Far ndaje bii ?')) sauver('ndaje', { items: (C('ndaje').items || []).filter(function (x) { return x.id !== idn; }) }); return;

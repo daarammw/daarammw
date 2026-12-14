@@ -31,7 +31,7 @@ service cloud.firestore {
 
     match /daara_contenu/{doc} {
       allow read: if connecte();
-      allow write: if dAdmin() && doc in ['affiche', 'k1', 'k2', 'k3', 'kaamil', 'xibaar', 'julli', 'intro', 'ndaje'];
+      allow write: if dAdmin() && doc in ['affiche', 'k1', 'k2', 'k3', 'kaamil', 'xibaar', 'julli', 'intro', 'ndaje', 'banniere'];
       // Membres : prendre / laisser un jukki et cocher les hizb lus (seulement ces deux champs du Kaamil).
       allow update: if connecte() && doc == 'kaamil' && exists(chemin('daara_membres', request.auth.uid))
         && changes().hasOnly(['hizb', 'jukki'])
