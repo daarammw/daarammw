@@ -503,3 +503,5 @@ body { overflow-x: hidden; }
 .mens-carte b { font-size: 19px; }
 .mens-carte .mc-info { font-size: 12.5px; opacity: .9; margin-top: 4px; }
 .mens-carte:active { transform: scale(.98); }
+
+.mens-note { background: #fff7e0; border: 1px solid #E9B949; color: #6b4e00; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; margin: 0 0 12px; }

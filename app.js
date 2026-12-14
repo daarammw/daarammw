@@ -427,15 +427,17 @@
         '<small>Mensualité</small><b>' + esc(x.nom) + '</b><span class="mc-info">' + l.length + ' nit · ' + F(tot) + '</span></a>';
     }).join('') + '</div>';
   }
+  function noteFerme() { return '<p class="mens-note a">🔒 Mensualité bi tëj na ci membre yi. Yow ak responsable yi rekk ñoo koy gis : mën ngeen dugal tur yi ba noppi laata ngeen koy ubbi.</p>'; }
   function pageMens(g) {
     var h;
     if (g) {
       S.groupe = g;
       h = '<a class="retour" href="#/mensualite">' + I.retour + ' Mensualité</a><h1 class="a">Mensualité · ' + esc(nomGroupe(g)) + '</h1>';
-      if (!mensOuverte()) return h + '<p class="muted">Mensualité bi tëj na.</p>';
-      return h + panneauMens(true);
+      if (!mensOuverte() && !S.admin) return h + '<p class="muted">Mensualité bi tëj na.</p>';
+      return h + (mensOuverte() ? '' : noteFerme()) + panneauMens(true);
     }
     h = ongletsJulli('/mensualite') + '<h1 class="a">Mensualité</h1>';
+    if (!mensOuverte() && S.admin) return h + noteFerme() + cartesMens() + '<div class="row a" style="margin-top:12px"><button class="btn" data-act="mensbascule">Ubbi mensualité bi</button></div>';
     if (mensOuverte()) return h + samaMens() + cartesMens() + (S.admin ? '<div class="row a" style="margin-top:12px"><button class="btn ligne petit" data-act="mensbascule">🔒 Tëj mensualité bi</button></div>' : '');
     return h + '<section class="card ferme a"><div class="cadenas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>' +
       '<h2>Mensualité bi tëj na</h2><p class="muted">Dina ubbiku bu ndigal bi ñëwee. Jërëjëf ci sa muñ.</p>' +
